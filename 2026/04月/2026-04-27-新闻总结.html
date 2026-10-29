@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-04-27 新闻总结</title>
+    <style>
+        /* ========== 全局变量 ========== */
+        :root {
+            --bg-primary: #0f0c29;
+            --bg-secondary: #161b33;
+            --bg-card: rgba(48, 43, 99, 0.45);
+            --bg-hover: rgba(255,255,255,0.1);
+            --text-primary: #e6edf3;
+            --text-secondary: #b0b8c8;
+            --text-muted: #6e7a8a;
+            --border: rgba(255,255,255,0.12);
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-orange: #d29922;
+            --accent-purple: #bc8cff;
+            --accent-pink: #f778ba;
+            --accent-cyan: #39d2c0;
+            --shadow: 0 2px 16px rgba(0,0,0,0.35);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.75;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* ========== 浅色模式 ========== */
+        body.light {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: rgba(255,255,255,0.12);
+            --bg-hover: rgba(255,255,255,0.18);
+            --text-primary: #f0f0f0;
+            --text-secondary: #c8c8d4;
+            --text-muted: #8888a0;
+            --border: rgba(255,255,255,0.15);
+            --shadow: 0 2px 16px rgba(0,0,0,0.2);
+        }
+        body.light .topbar { background: rgba(22, 33, 62, 0.9); }
+        body.light .tabs { background: rgba(22, 33, 62, 0.85); }
+
+        /* ========== 顶部导航栏 ========== */
+        .topbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(15, 12, 41, 0.85);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .topbar-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .topbar-actions { display: flex; gap: 8px; align-items: center; }
+        .topbar-btn {
+            padding: 6px 12px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-primary); cursor: pointer; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+        }
+        .topbar-btn:hover { background: var(--bg-hover); }
+
+        /* ========== 搜索栏 ========== */
+        .search-wrap { position: relative; max-width: 400px; }
+        .search-input {
+            width: 100%; padding: 8px 14px 8px 36px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-primary); font-size: 0.9rem; outline: none; transition: border 0.2s;
+        }
+        .search-input:focus { border-color: var(--accent-blue); }
+        .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; }
+
+        /* ========== 标签栏 ========== */
+        .tabs {
+            display: flex; gap: 4px; padding: 12px 20px;
+            background: rgba(22, 27, 51, 0.8);
+            border-bottom: 1px solid var(--border); overflow-x: auto;
+        }
+        .tab {
+            padding: 7px 16px; border-radius: 20px; font-size: 0.85rem;
+            cursor: pointer; white-space: nowrap; transition: all 0.2s;
+            color: var(--text-secondary); border: 1px solid transparent; user-select: none;
+        }
+        .tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+        .tab.active { color: #fff; }
+        .tab.active[data-cat="all"] { background: var(--accent-blue); }
+        .tab.active[data-cat="domestic-economy"] { background: var(--accent-green); }
+        .tab.active[data-cat="domestic-tech"] { background: var(--accent-cyan); }
+        .tab.active[data-cat="domestic-politics"] { background: var(--accent-orange); }
+        .tab.active[data-cat="intl-politics"] { background: var(--accent-red); }
+        .tab.active[data-cat="intl-markets"] { background: var(--accent-pink); }
+        .tab.active[data-cat="intl-tech"] { background: var(--accent-purple); }
+        .tab.active[data-cat="domestic-industry"] { background: var(--accent-cyan); }
+        .tab.active[data-cat="analysis"] { background: var(--accent-blue); }
+
+        /* ========== 主内容区 ========== */
+        .main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+        /* ========== 卡片 ========== */
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+            box-shadow: var(--shadow); transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-1px); }
+        .card-header {
+            padding: 16px 20px; display: flex; align-items: center;
+            justify-content: space-between; cursor: pointer; user-select: none;
+        }
+        .card-header:hover { background: var(--bg-hover); }
+        .card-header-left { display: flex; align-items: center; gap: 10px; }
+        .card-emoji { font-size: 1.3rem; }
+        .card-title { font-size: 1rem; font-weight: 600; }
+        .card-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+        .badge-economy { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+        .badge-tech { background: rgba(57,210,192,0.15); color: var(--accent-cyan); }
+        .badge-politics { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+        .badge-markets { background: rgba(247,120,186,0.15); color: var(--accent-pink); }
+        .badge-analysis { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+        .badge-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+        .badge-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+        .card-toggle { color: var(--text-muted); font-size: 0.8rem; transition: transform 0.3s; }
+        .card.collapsed .card-toggle { transform: rotate(-90deg); }
+        .card.collapsed .card-body { display: none; }
+        .card-body { padding: 0 20px 20px; }
+
+        /* ========== 卡片内部元素 ========== */
+        .news-item { margin-bottom: 16px; }
+        .news-item:last-child { margin-bottom: 0; }
+        .news-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; color: var(--text-primary); }
+        .news-desc { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 6px; }
+        .news-list { padding-left: 18px; }
+        .news-list li { font-size: 0.88rem; color: var(--text-secondary); margin: 3px 0; }
+        .kw { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 0.82em; font-weight: 600; }
+        .kw-green { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+        .kw-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+        .kw-blue { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+        .kw-orange { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+        .kw-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+        .info-row { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; font-size: 0.88rem; color: var(--text-secondary); }
+        .info-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 8px; }
+
+        /* ========== 表格 ========== */
+        .mini-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.85rem; }
+        .mini-table th { text-align: left; padding: 7px 10px; background: var(--bg-hover); border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.8rem; color: var(--text-secondary); }
+        .mini-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+        .mini-table tr:last-child td { border-bottom: none; }
+
+        /* ========== 迷你图表 ========== */
+        .mini-chart { display: flex; align-items: flex-end; gap: 10px; height: 90px; margin: 10px 0; padding: 12px; background: var(--bg-hover); border-radius: 8px; }
+        .mini-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .mini-bar-val { font-size: 0.7rem; font-weight: 600; }
+        .mini-bar { width: 100%; max-width: 44px; border-radius: 4px 4px 0 0; transition: height 0.8s ease; }
+        .mini-bar-label { font-size: 0.65rem; color: var(--text-muted); text-align: center; }
+
+        /* ========== 关注清单 ========== */
+        .watchlist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .watch-item { padding: 10px 12px; background: var(--bg-hover); border-radius: 8px; font-size: 0.85rem; }
+        .watch-item strong { color: var(--text-primary); display: block; margin-bottom: 2px; font-size: 0.8rem; }
+
+        /* ========== 统计栏 ========== */
+        .stats-bar { display: flex; gap: 12px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+        .stat-chip { padding: 8px 16px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.82rem; white-space: nowrap; }
+        .stat-num { font-weight: 700; font-size: 1.1rem; }
+        .stat-num.green { color: var(--accent-green); }
+        .stat-num.red { color: var(--accent-red); }
+        .stat-num.blue { color: var(--accent-blue); }
+        .stat-num.orange { color: var(--accent-orange); }
+
+        /* ========== 搜索无结果 ========== */
+        .no-results { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 1rem; }
+
+        /* ========== 页脚 ========== */
+        .footer { text-align: center; padding: 24px 0; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid var(--border); margin-top: 20px; }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+            .search-wrap { max-width: 100%; order: 3; width: 100%; }
+            .tabs { padding: 10px 12px; }
+            .tab { padding: 6px 12px; font-size: 0.8rem; }
+            .main { padding: 12px 10px; }
+            .card-header { padding: 12px 14px; }
+            .card-body { padding: 0 14px 14px; }
+            .watchlist { grid-template-columns: 1fr; }
+            .stats-bar { gap: 8px; }
+            .stat-chip { padding: 6px 12px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<div class="topbar">
+    <div class="topbar-title">📰 新闻日报</div>
+    <div class="topbar-actions">
+        <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="search-input" type="text" placeholder="搜索新闻关键词..." id="searchInput" oninput="filterCards()">
+        </div>
+        <button class="topbar-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    </div>
+</div>
+
+<!-- ===== 标签栏（按需增减） ===== -->
+<div class="tabs" id="tabs">
+    <div class="tab active" data-cat="all" onclick="switchTab(this)">📋 全部</div>
+    <div class="tab" data-cat="domestic" onclick="switchTab(this)">🇨🇳 国内</div>
+    <div class="tab" data-cat="domestic-economy" onclick="switchTab(this)">📈 经济</div>
+    <div class="tab" data-cat="domestic-tech" onclick="switchTab(this)">🔬 科技</div>
+    <div class="tab" data-cat="domestic-politics" onclick="switchTab(this)">🏛️ 政治</div>
+    <div class="tab" data-cat="domestic-industry" onclick="switchTab(this)">🏠 产业</div>
+    <div class="tab" data-cat="intl" onclick="switchTab(this)">🌍 国际</div>
+    <div class="tab" data-cat="intl-politics" onclick="switchTab(this)">⚔️ 军事</div>
+    <div class="tab" data-cat="intl-markets" onclick="switchTab(this)">💹 市场</div>
+    <div class="tab" data-cat="intl-tech" onclick="switchTab(this)">🧪 科技</div>
+    <div class="tab" data-cat="analysis" onclick="switchTab(this)">🔍 深度分析</div>
+</div>
+
+<!-- ===== 主内容区 ===== -->
+<div class="main">
+
+    <!-- 今日概览统计（可选，放当天的关键数据指标） -->
+    <div class="stats-bar" id="statsBar">
+        <!-- 示例：<div class="stat-chip">📊 GDP <span class="stat-num green">+5.0%</span></div> -->
+    </div>
+
+    <!-- ===== 新闻卡片模板 ===== -->
+    <!--
+    每个分类一个卡片，结构如下：
+
+    <div class="card" data-cat="domestic domestic-economy" data-keywords="关键词1 关键词2 关键词3">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">📈</span>
+                <span class="card-title">国内 · 经济领域</span>
+                <span class="card-badge badge-economy">N条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 新闻标题</div>
+                <div class="news-desc">新闻描述，可用 <span class="kw kw-green">关键词标签</span></div>
+                <ul class="news-list">
+                    <li>要点一</li>
+                    <li>要点二</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 另一条新闻</div>
+                <div class="news-desc">描述</div>
+            </div>
+        </div>
+    </div>
+
+    可用 badge 类型：badge-economy / badge-tech / badge-politics / badge-markets / badge-analysis / badge-red / badge-purple
+    可用 data-cat：domestic / domestic-economy / domestic-tech / domestic-politics / intl / intl-politics / intl-markets / intl-tech / analysis
+    可用关键词颜色：kw-green / kw-red / kw-blue / kw-orange / kw-purple
+    可用 info-dot 颜色：var(--accent-green/red/orange/blue/pink/purple/cyan)
+
+    特殊组件：
+    - 表格：<table class="mini-table"><tr><th>列1</th><th>列2</th></tr><tr><td>值1</td><td>值2</td></tr></table>
+    - 迷你柱状图：.mini-chart > .mini-bar-group > .mini-bar-val + .mini-bar + .mini-bar-label
+    - 关注清单：.watchlist > .watch-item
+    -->
+
+        <div class="stats-bar" id="statsBar">
+        <div class="stat-chip">📊 榴莲单日到货量 <span class="stat-num green">6300吨</span></div>
+        <div class="stat-chip">🚗 小米YU7 GT马力 <span class="stat-num blue">超1000匹</span></div>
+        <div class="stat-chip">💰 DeepSeek V4 Pro折扣 <span class="stat-num orange">2.5折</span></div>
+        <div class="stat-chip">🏥 救护车延误时间 <span class="stat-num red">21分钟</span></div>
+        <div class="stat-chip">🏠 豪华墓地造价 <span class="stat-num orange">200万元</span></div>
+    </div>
+
+    <!-- ===== 国内政治 ===== -->
+    <div class="card" data-cat="domestic domestic-politics" data-keywords="中国海军 金门 服务业 新规">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🇨🇳</span>
+                <span class="card-title">国内政治</span>
+                <span class="card-badge badge-politics">4条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">外交与军事</div>
+            <div class="news-item">
+                <div class="news-title">1. 中国海军强势“围观”美日菲军演</div>
+                <div class="news-desc">中国海军舰艇编队对美日菲在南海举行的联合军演进行近距离监视，展示区域存在感。此举被视为对美日菲军事合作的直接回应，凸显南海紧张局势持续升温。</div>
+                <ul class="news-list">
+                    <li>中国海军舰艇近距离监视美日菲联合军演</li>
+                    <li>南海紧张局势持续升温</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 金门官员民代赴大陆考察团遭降级</div>
+                <div class="news-desc">金门县官员及民意代表组成的大陆考察团在行程中遭遇降级接待，反映两岸交流氛围趋冷。具体降级细节未披露，但此举可能影响金门与福建沿海地区的民间交流。</div>
+                <ul class="news-list">
+                    <li>金门考察团赴大陆遭降级接待</li>
+                    <li>两岸交流氛围趋冷</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">政策与法规</div>
+            <div class="news-item">
+                <div class="news-title">3. 5月起这些新规将影响你我生活</div>
+                <div class="news-desc">自<span class="kw kw-purple">5月</span>起，一批新规正式实施，涵盖<span class="kw kw-blue">社保、医保、交通、环保</span>等领域。具体包括：<span class="kw kw-blue">社保费率调整</span>、<span class="kw kw-green">医保报销范围扩大</span>、<span class="kw kw-blue">电动车新国标</span>等，直接影响居民日常生活成本与便利性。</div>
+                <ul class="news-list">
+                    <li>5月起社保费率调整</li>
+                    <li>医保报销范围扩大</li>
+                    <li>电动车新国标实施</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 提升服务业国际竞争力影响力</div>
+                <div class="news-desc">官方发文强调提升服务业国际竞争力与影响力，旨在通过<span class="kw kw-blue">开放市场、优化营商环境、推动数字化转型</span>等措施，增强中国服务贸易在全球的份额与话语权。</div>
+                <ul class="news-list">
+                    <li>官方发文提升服务业国际竞争力</li>
+                    <li>措施包括开放市场、优化营商环境、推动数字化转型</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国内经济 ===== -->
+    <div class="card" data-cat="domestic domestic-economy" data-keywords="东方甄选 董秘 东鹏特饮 榴莲">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">💰</span>
+                <span class="card-title">国内经济</span>
+                <span class="card-badge badge-economy">6条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">企业动态</div>
+            <div class="news-item">
+                <div class="news-title">1. 东方甄选拒绝第二个“董宇辉”</div>
+                <div class="news-desc">东方甄选新任CEO表示，公司不会刻意打造第二个“董宇辉”式超级主播，而是转向<span class="kw kw-blue">矩阵化、品牌化</span>运营。此举旨在降低对单一主播的依赖，但可能影响短期流量与销售额。</div>
+                <ul class="news-list">
+                    <li>东方甄选拒绝打造第二个超级主播</li>
+                    <li>转向矩阵化、品牌化运营</li>
+                    <li>旨在降低对单一主播依赖</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 东方甄选新CEO为何与老将难共存</div>
+                <div class="news-desc">东方甄选管理层变动引发关注，新CEO与公司老将之间出现理念分歧，涉及<span class="kw kw-blue">运营策略、主播管理、利润分配</span>等核心问题。内部矛盾公开化可能影响公司稳定与股价表现。</div>
+                <ul class="news-list">
+                    <li>新CEO与老将存在理念分歧</li>
+                    <li>分歧涉及运营策略、主播管理、利润分配</li>
+                    <li>内部矛盾可能影响公司稳定</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 东鹏特饮回应“0糖特饮”是商标</div>
+                <div class="news-desc">东鹏特饮就旗下“0糖特饮”产品是否为商标问题作出回应，确认其为注册商标，而非产品实际含糖量标识。此举引发消费者对<span class="kw kw-blue">功能饮料健康宣称</span>的质疑，可能影响品牌信誉。</div>
+                <ul class="news-list">
+                    <li>东鹏特饮确认“0糖特饮”为注册商标</li>
+                    <li>非产品实际含糖量标识</li>
+                    <li>引发消费者对功能饮料健康宣称的质疑</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">市场与消费</div>
+            <div class="news-item">
+                <div class="news-title">4. 1天之内超6300吨榴莲鲜果运抵广州</div>
+                <div class="news-desc"><span class="kw kw-purple">4月</span>某日，超过<span class="kw kw-purple">6300吨</span>榴莲鲜果通过海运、陆运等方式集中运抵广州，创下单日进口量新高。大量到货导致榴莲批发价格短期承压，但终端消费需求旺盛，预计<span class="kw kw-blue">五一</span>假期期间销量将进一步攀升。</div>
+                <table class="mini-table">
+                    <tr><th>指标</th><th>数值</th><th>变化</th></tr>
+                    <tr><td>单日榴莲到货量</td><td>6300吨</td><td>创新高</td></tr>
+                    <tr><td>批发价格</td><td>短期承压</td><td>下降</td></tr>
+                </table>
+                <ul class="news-list">
+                    <li>单日榴莲鲜果运抵量超6300吨</li>
+                    <li>创下单日进口量新高</li>
+                    <li>批发价格短期承压</li>
+                    <li>五一假期销量预计攀升</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">5. 年轻人怎么开始热衷打散酒了</div>
+                <div class="news-desc">年轻消费者开始流行去<span class="kw kw-green">酒坊、超市</span>打散装白酒，取代购买瓶装酒。原因包括<span class="kw kw-blue">性价比高、可定制化、社交属性</span>等。散酒市场年增速预计达<span class="kw kw-blue">15%</span>，成为酒类消费新趋势。</div>
+                <ul class="news-list">
+                    <li>年轻消费者流行打散装白酒</li>
+                    <li>原因包括性价比高、可定制化、社交属性</li>
+                    <li>散酒市场年增速预计达15%</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">就业与职场</div>
+            <div class="news-item">
+                <div class="news-title">6. 一夜之间数千上市公司董秘岗位空缺</div>
+                <div class="news-desc">受<span class="kw kw-purple">新《公司法》</span>实施及监管趋严影响，<span class="kw kw-blue">数千家</span>上市公司董事会秘书岗位出现空缺或变动。董秘职责扩大、合规风险上升，导致人才供需失衡，部分公司面临<span class="kw kw-red">信披违规</span>风险。</div>
+                <ul class="news-list">
+                    <li>数千家上市公司董秘岗位空缺</li>
+                    <li>受新《公司法》实施及监管趋严影响</li>
+                    <li>董秘职责扩大、合规风险上升</li>
+                    <li>部分公司面临信披违规风险</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国内科技 ===== -->
+    <div class="card" data-cat="domestic domestic-tech" data-keywords="DeepSeek 小米YU7 追觅 小红书">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🚀</span>
+                <span class="card-title">国内科技</span>
+                <span class="card-badge badge-tech">4条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">AI与互联网</div>
+            <div class="news-item">
+                <div class="news-title">1. DeepSeek V4 Pro官网限时2.5折优惠和缓存永久大降价</div>
+                <div class="news-desc">DeepSeek宣布其<span class="kw kw-blue">V4 Pro</span>模型官网限时<span class="kw kw-blue">2.5折</span>优惠，并永久降低缓存价格。公司表示降价源于<span class="kw kw-red">下一代模型结构探索中成本先降下来</span>，且坚持<span class="kw kw-blue">不贴钱、不赚暴利</span>原则，旨在推动AI普惠化。</div>
+                <ul class="news-list">
+                    <li>DeepSeek V4 Pro官网限时2.5折优惠</li>
+                    <li>缓存价格永久降低</li>
+                    <li>降价源于下一代模型结构探索中成本下降</li>
+                    <li>坚持不贴钱、不赚暴利原则</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 追觅CEO俞浩连发三文炮轰小红书</div>
+                <div class="news-desc">追觅科技CEO俞浩在社交媒体连发三文，炮轰小红书平台存在<span class="kw kw-orange">虚假种草、数据造假、损害品牌权益</span>等问题。此举引发行业对<span class="kw kw-blue">内容平台治理</span>的讨论，小红书暂未回应。</div>
+                <ul class="news-list">
+                    <li>追觅CEO俞浩连发三文炮轰小红书</li>
+                    <li>指责平台存在虚假种草、数据造假</li>
+                    <li>引发行业对内容平台治理的讨论</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">智能汽车</div>
+            <div class="news-item">
+                <div class="news-title">3. 小米YU7 GT超千匹马力、300 km/h最高时速</div>
+                <div class="news-desc">小米汽车旗下<span class="kw kw-blue">YU7 GT</span>车型曝光，拥有<span class="kw kw-green">超千匹马力</span>、<span class="kw kw-blue">最高时速300 km/h</span>的性能参数。此举对标<span class="kw kw-blue">法拉利Purosangue</span>等超豪华SUV，引发市场对小米汽车高端化战略的讨论。</div>
+                <table class="mini-table">
+                    <tr><th>指标</th><th>YU7 GT</th><th>法拉利Purosangue</th></tr>
+                    <tr><td>最大马力</td><td>超1000匹</td><td>725匹</td></tr>
+                    <tr><td>最高时速</td><td>300 km/h</td><td>310 km/h</td></tr>
+                </table>
+                <ul class="news-list">
+                    <li>小米YU7 GT拥有超千匹马力</li>
+                    <li>最高时速300 km/h</li>
+                    <li>对标法拉利Purosangue等超豪华SUV</li>
+                    <li>引发市场对小米汽车高端化战略的讨论</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 新能源车高速没电 司机接监控充电</div>
+                <div class="news-desc">一名新能源车主在高速行驶中电量耗尽，通过<span class="kw kw-blue">远程监控</span>联系家人协助充电，引发对<span class="kw kw-blue">电动车续航焦虑</span>和<span class="kw kw-blue">应急充电设施</span>不足的讨论。该事件凸显充电基础设施建设的紧迫性。</div>
+                <ul class="news-list">
+                    <li>新能源车高速没电，司机远程联系家人充电</li>
+                    <li>凸显电动车续航焦虑</li>
+                    <li>暴露应急充电设施不足</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国内产业 ===== -->
+    <div class="card" data-cat="domestic domestic-industry" data-keywords="重庆 吉林 救护车 超慢跑">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🏭</span>
+                <span class="card-title">国内产业</span>
+                <span class="card-badge badge-economy">7条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">民生与社会</div>
+            <div class="news-item">
+                <div class="news-title">1. 重庆地下通道跳舞爸爸的女儿去世</div>
+                <div class="news-desc">此前在重庆地下通道跳舞陪伴女儿的“跳舞爸爸”其女儿因病去世。该事件曾引发广泛关注，女儿患<span class="kw kw-blue">罕见病</span>，父亲通过跳舞筹集医疗费。去世消息令公众唏嘘，也引发对<span class="kw kw-blue">罕见病患儿家庭</span>困境的讨论。</div>
+                <ul class="news-list">
+                    <li>重庆“跳舞爸爸”女儿因病去世</li>
+                    <li>女儿患罕见病</li>
+                    <li>父亲曾通过跳舞筹集医疗费</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 官方通报“厨师往炒菜锅吐口水”</div>
+                <div class="news-desc">针对网传“厨师往炒菜锅吐口水”事件，当地官方发布通报，确认涉事厨师行为属实，已责令涉事餐厅<span class="kw kw-blue">停业整顿</span>，并对厨师进行<span class="kw kw-red">行政处罚</span>。事件引发对<span class="kw kw-blue">餐饮卫生</span>和<span class="kw kw-blue">职业道德</span>的广泛讨论。</div>
+                <ul class="news-list">
+                    <li>官方确认厨师往炒菜锅吐口水属实</li>
+                    <li>涉事餐厅被责令停业整顿</li>
+                    <li>厨师受到行政处罚</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 湖南男子投诉医院救护车延误21分钟后才发车</div>
+                <div class="news-desc">湖南一男子投诉称，其<span class="kw kw-purple">1岁</span>幼子因<span class="kw kw-blue">救护车延误21分钟</span>发车，错过最佳抢救时机不幸身亡。当地已成立调查组。事件暴露<span class="kw kw-blue">120急救体系</span>响应效率问题，引发公众对急救资源分配的质疑。</div>
+                <ul class="news-list">
+                    <li>救护车延误21分钟发车</li>
+                    <li>1岁幼子错过最佳抢救时机身亡</li>
+                    <li>当地已成立调查组</li>
+                    <li>暴露120急救体系响应效率问题</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 连续两周上四休三</div>
+                <div class="news-desc">部分企业试行<span class="kw kw-blue">连续两周“上四休三”</span>工作制，即每周工作四天、休息三天。员工反馈<span class="kw kw-green">工作效率提升、幸福感增强</span>，但企业面临<span class="kw kw-green">成本增加、客户服务连续性</span>等挑战。该模式能否推广尚待观察。</div>
+                <ul class="news-list">
+                    <li>部分企业试行连续两周“上四休三”</li>
+                    <li>员工反馈工作效率提升、幸福感增强</li>
+                    <li>企业面临成本增加、客户服务连续性挑战</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">健康与生活</div>
+            <div class="news-item">
+                <div class="news-title">5. 网上流行的「超慢跑」减肥法，宣称比走路还慢却能高效燃脂</div>
+                <div class="news-desc">网上流行的「超慢跑」减肥法引发热议，支持者称其比走路还慢却能高效燃脂。专家分析，超慢跑虽慢，但技术动作更接近跑步，能有效提升<span class="kw kw-blue">心肺功能</span>和<span class="kw kw-blue">燃脂效率</span>。<span class="kw kw-blue">22年疫情期间</span>，有用户通过每天<span class="kw kw-blue">30-40分钟</span>超慢跑维持身材。</div>
+                <ul class="news-list">
+                    <li>超慢跑技术动作更接近跑步</li>
+                    <li>能有效提升心肺功能和燃脂效率</li>
+                    <li>有用户通过每天30-40分钟超慢跑维持身材</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">6. 换一换主食 全身炎症水平都降低了</div>
+                <div class="news-desc">研究表明，将精制米面等主食替换为<span class="kw kw-blue">全谷物、杂豆、薯类</span>等，可显著降低全身炎症水平。具体机制包括<span class="kw kw-green">增加膳食纤维摄入、改善肠道菌群、降低血糖波动</span>等。建议每日主食中<span class="kw kw-blue">全谷物占比达1/3</span>。</div>
+                <ul class="news-list">
+                    <li>将精制米面替换为全谷物、杂豆、薯类可降低炎症水平</li>
+                    <li>机制包括增加膳食纤维、改善肠道菌群、降低血糖波动</li>
+                    <li>建议每日主食中全谷物占比达1/3</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">房地产与基建</div>
+            <div class="news-item">
+                <div class="news-title">7. 吉林伊通惊现200万豪华住宅式墓地</div>
+                <div class="news-desc">吉林伊通县被曝存在耗资<span class="kw kw-blue">200万元</span>的豪华住宅式墓地，占地<span class="kw kw-blue">数百平方米</span>，涉嫌违规占用耕地。当地政府已介入调查，事件引发对<span class="kw kw-blue">殡葬改革</span>和<span class="kw kw-blue">土地管理</span>的讨论。</div>
+                <ul class="news-list">
+                    <li>吉林伊通出现耗资200万元的豪华墓地</li>
+                    <li>涉嫌违规占用耕地</li>
+                    <li>当地政府已介入调查</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国际政治 ===== -->
+    <div class="card" data-cat="intl intl-politics" data-keywords="伊朗 美日菲 东京 成龙">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🌍</span>
+                <span class="card-title">国际政治</span>
+                <span class="card-badge badge-red">3条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">中东局势</div>
+            <div class="news-item">
+                <div class="news-title">1. 伊朗递交停战条件，并提出一项分三阶段解决的谈判方案</div>
+                <div class="news-desc">伊朗向美方递交停战条件，提出<span class="kw kw-blue">分三阶段</span>解决的谈判方案：先停火、再对海峡收费、最后谈核。分析认为，该方案实质是<span class="kw kw-blue">伊朗在切美国香肠</span>，旨在将伊核问题拖至<span class="kw kw-blue">民主党执政周期</span>，美方接受可能性为零。</div>
+                <ul class="news-list">
+                    <li>伊朗提出分三阶段停战方案</li>
+                    <li>方案包括停火、海峡收费、谈核</li>
+                    <li>分析认为美方接受可能性为零</li>
+                    <li>旨在将伊核问题拖至民主党执政周期</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">亚太动态</div>
+            <div class="news-item">
+                <div class="news-title">2. 东京鼓励公职人员穿短裤节能</div>
+                <div class="news-desc">东京都政府鼓励公职人员在夏季穿<span class="kw kw-blue">短裤</span>上班，以减少空调使用，实现节能目标。此举旨在应对<span class="kw kw-blue">夏季电力短缺</span>，并推动<span class="kw kw-blue">职场着装改革</span>。预计可降低<span class="kw kw-blue">5%</span>的空调能耗。</div>
+                <ul class="news-list">
+                    <li>东京鼓励公职人员夏季穿短裤上班</li>
+                    <li>旨在减少空调使用、应对夏季电力短缺</li>
+                    <li>预计可降低5%的空调能耗</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">娱乐与外交</div>
+            <div class="news-item">
+                <div class="news-title">3. 消息称成龙《尖峰时刻4》片酬谈崩</div>
+                <div class="news-desc">消息称成龙因不满<span class="kw kw-blue">800万美元</span>片酬，导致《尖峰时刻4》项目卡壳。另一位主演克里斯·塔克甚至没资格不满意。项目还因导演<span class="kw kw-blue">布莱特·拉特纳</span>搭上<span class="kw kw-blue">特朗普</span>而臭名昭著，bug叠满。</div>
+                <ul class="news-list">
+                    <li>成龙因不满800万美元片酬导致项目卡壳</li>
+                    <li>另一位主演克里斯·塔克没资格不满意</li>
+                    <li>项目因导演搭上特朗普而臭名昭著</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国际经济 ===== -->
+    <div class="card" data-cat="intl intl-markets" data-keywords="榴莲 片酬">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">📈</span>
+                <span class="card-title">国际经济</span>
+                <span class="card-badge badge-markets">1条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 1天之内超6300吨榴莲鲜果运抵广州</div>
+                <div class="news-desc"><span class="kw kw-purple">4月</span>某日，超过<span class="kw kw-purple">6300吨</span>榴莲鲜果通过海运、陆运等方式集中运抵广州，创下单日进口量新高。大量到货导致榴莲批发价格短期承压，但终端消费需求旺盛，预计<span class="kw kw-blue">五一</span>假期期间销量将进一步攀升。</div>
+                <table class="mini-table">
+                    <tr><th>指标</th><th>数值</th><th>变化</th></tr>
+                    <tr><td>单日榴莲到货量</td><td>6300吨</td><td>创新高</td></tr>
+                    <tr><td>批发价格</td><td>短期承压</td><td>下降</td></tr>
+                </table>
+                <ul class="news-list">
+                    <li>单日榴莲鲜果运抵量超6300吨</li>
+                    <li>创下单日进口量新高</li>
+                    <li>批发价格短期承压</li>
+                    <li>五一假期销量预计攀升</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国际科技 ===== -->
+    <div class="card" data-cat="intl intl-tech" data-keywords="DeepSeek 小米YU7">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🤖</span>
+                <span class="card-title">国际科技</span>
+                <span class="card-badge badge-purple">1条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. DeepSeek V4 Pro官网限时2.5折优惠和缓存永久大降价</div>
+                <div class="news-desc">DeepSeek宣布其<span class="kw kw-blue">V4 Pro</span>模型官网限时<span class="kw kw-blue">2.5折</span>优惠，并永久降低缓存价格。公司表示降价源于<span class="kw kw-red">下一代模型结构探索中成本先降下来</span>，且坚持<span class="kw kw-blue">不贴钱、不赚暴利</span>原则，旨在推动AI普惠化。</div>
+                <ul class="news-list">
+                    <li>DeepSeek V4 Pro官网限时2.5折优惠</li>
+                    <li>缓存价格永久降低</li>
+                    <li>降价源于下一代模型结构探索中成本下降</li>
+                    <li>坚持不贴钱、不赚暴利原则</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 深度分析 ===== -->
+    <div class="card" data-cat="analysis" data-keywords="颜宁 研究生发呆 乒乓球教练 12306">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🔍</span>
+                <span class="card-title">深度分析</span>
+                <span class="card-badge badge-analysis">4条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">学术与教育</div>
+            <div class="news-item">
+                <div class="news-title">1. 颜宁称两篇CNS论文被审稿人抢发</div>
+                <div class="news-desc">颜宁院士透露，其两篇<span class="kw kw-blue">CNS</span>级别论文被审稿人抢发，反映学术界<span class="kw kw-blue">审稿机制</span>存在的漏洞。她曾因编辑告知有人投她正在做的工作，而<span class="kw kw-orange">停止休假</span>赶工实现背靠背发表。事件引发对<span class="kw kw-blue">学术诚信</span>和<span class="kw kw-blue">审稿人职业道德</span>的讨论。</div>
+                <ul class="news-list">
+                    <li>颜宁两篇CNS论文被审稿人抢发</li>
+                    <li>反映学术界审稿机制漏洞</li>
+                    <li>她曾因编辑告知而停止休假赶工</li>
+                    <li>引发对学术诚信和审稿人职业道德的讨论</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 研究生坐六小时成「发呆比赛」冠军</div>
+                <div class="news-desc">一名研究生在<span class="kw kw-blue">发呆比赛</span>中坚持<span class="kw kw-blue">六小时</span>夺冠，落泪称“多次想放弃”。专家分析，现代人早已不具备“什么都不做”的能力，真正的难点在于<span class="kw kw-blue">抵抗手机、交谈、闭眼</span>等干扰。比赛考验的是<span class="kw kw-blue">专注力</span>和<span class="kw kw-blue">抗干扰能力</span>。</div>
+                <ul class="news-list">
+                    <li>研究生在发呆比赛中坚持六小时夺冠</li>
+                    <li>现代人早已不具备“什么都不做”的能力</li>
+                    <li>比赛考验专注力和抗干扰能力</li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">社会现象</div>
+            <div class="news-item">
+                <div class="news-title">3. 第一次试了1小时乒乓球教练，发现正手攻球动作不标准</div>
+                <div class="news-desc">网友分享首次上乒乓球教练课，教练指出其正手攻球动作不标准，并要求不要和其他人打球。分析认为，教练此举可能出于<span class="kw kw-blue">教学专业性</span>，但也可能是为了<span class="kw kw-blue">赚取更多课时费</span>。关键在于教练能否在<span class="kw kw-blue">开球网比赛</span>中提升学员<span class="kw kw-blue">一两个档次</span>。</div>
+                <ul class="news-list">
+                    <li>教练指出正手攻球动作不标准</li>
+                    <li>要求不要和其他人打球</li>
+                    <li>分析认为可能出于教学专业性，也可能为了赚取更多课时费</li>
+                    <li>关键在于教练能否提升学员一两个档次</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 旅客带娃买高铁票却被分到相隔14个车厢的座位</div>
+                <div class="news-desc">旅客带娃买高铁票，却被分到相隔<span class="kw kw-blue">14个车厢</span>的座位。分析认为，<span class="kw kw-blue">12306</span>系统只有在<span class="kw kw-blue">没票</span>的情况下才会出现此情况，系统尽力凑出<span class="kw kw-blue">2张零散席</span>。旅客要么付款后上车调整，要么放弃购票。</div>
+                <ul class="news-list">
+                    <li>旅客带娃买高铁票被分到相隔14个车厢的座位</li>
+                    <li>12306系统只有在没票的情况下才会出现此情况</li>
+                    <li>旅客要么付款后上车调整，要么放弃购票</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 关注清单 ===== -->
+    <div class="card" data-cat="analysis domestic-economy intl" data-keywords="关注 清单 预告 财报 事件">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">📌</span>
+                <span class="card-title">本周关注清单</span>
+                <span class="card-badge badge-analysis">4项</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="watchlist">
+                <div class="watch-item">
+                    <strong style="color:var(--accent-red);">五一假期榴莲消费高峰</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">2025-05-01</span>
+                </div>
+                <div class="watch-item">
+                    <strong style="color:var(--accent-red);">新《公司法》实施后董秘变动潮</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">2025-05-01</span>
+                </div>
+                <div class="watch-item">
+                    <strong style="color:var(--accent-orange);">伊朗停战谈判进展</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">2025-05-02</span>
+                </div>
+                <div class="watch-item">
+                    <strong style="color:var(--accent-orange);">小米YU7 GT正式发布</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">2025-05-15</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>📄 基于2026-04-27各主要媒体报道 · ⚡ 由小艾子整理</p>
+        <p style="margin-top:4px;">双击HTML文件即可打开 · 支持电脑和手机 📱</p>
+        <p style="margin-top:4px;color:var(--text-muted);">💡 试试：搜索关键词或点击上方标签筛选分类</p>
+    </div>
+</div>
+
+<script>
+    // 标签切换
+    function switchTab(el) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        const cat = el.dataset.cat;
+        let visible = 0;
+        document.querySelectorAll('.card').forEach(card => {
+            const cats = card.dataset.cat || '';
+            const match = cat === 'all' || cats.includes(cat);
+            card.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        document.querySelectorAll('.no-results').forEach(n => n.remove());
+        if (visible === 0) {
+            document.querySelector('.main').insertAdjacentHTML('beforeend',
+                '<div class="no-results">没有找到匹配的新闻</div>');
+        }
+    }
+
+    // 卡片折叠
+    function toggleCard(header) {
+        header.closest('.card').classList.toggle('collapsed');
+    }
+
+    // 搜索过滤（带高亮）
+    function filterCards() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        if (query) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tab[data-cat="all"]').classList.add('active');
+        }
+        let visible = 0;
+        document.querySelectorAll('.card').forEach(card => {
+            const keywords = (card.dataset.keywords || '') + ' ' + card.textContent;
+            const match = !query || keywords.toLowerCase().includes(query);
+            card.style.display = match ? '' : 'none';
+            if (match) {
+                visible++;
+                card.classList.remove('collapsed');
+                if (query) {
+                    card.querySelectorAll('.news-title, .news-desc').forEach(el => {
+                        const original = el.dataset.original || el.innerHTML;
+                        el.dataset.original = original;
+                        const regex = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                        el.innerHTML = original.replace(regex, '<mark style="background:rgba(88,166,255,0.3);color:inherit;padding:0 2px;border-radius:2px;">$1</mark>');
+                    });
+                } else {
+                    card.querySelectorAll('.news-title, .news-desc').forEach(el => {
+                        if (el.dataset.original) el.innerHTML = el.dataset.original;
+                    });
+                }
+            }
+        });
+        document.querySelectorAll('.no-results').forEach(n => n.remove());
+        if (visible === 0) {
+            document.querySelector('.main').insertAdjacentHTML('beforeend',
+                '<div class="no-results">没有找到包含"' + query + '"的新闻</div>');
+        }
+    }
+
+    // 深色/浅色模式
+    let isDark = true;
+    function toggleTheme() {
+        isDark = !isDark;
+        document.body.classList.toggle('light', !isDark);
+        document.getElementById('themeBtn').textContent = isDark ? '🌙' : '✨';
+    }
+
+    // 检查系统偏好
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        isDark = false;
+        document.body.classList.add('light');
+        document.getElementById('themeBtn').textContent = '✨';
+    }
+</script>
+
+</body>
+</html>

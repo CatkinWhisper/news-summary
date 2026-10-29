@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-04-17 新闻总结</title>
+    <style>
+        /* ========== 全局变量 ========== */
+        :root {
+            --bg-primary: #0f0c29;
+            --bg-secondary: #161b33;
+            --bg-card: rgba(48, 43, 99, 0.45);
+            --bg-hover: rgba(255,255,255,0.1);
+            --text-primary: #e6edf3;
+            --text-secondary: #b0b8c8;
+            --text-muted: #6e7a8a;
+            --border: rgba(255,255,255,0.12);
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-orange: #d29922;
+            --accent-purple: #bc8cff;
+            --accent-pink: #f778ba;
+            --accent-cyan: #39d2c0;
+            --shadow: 0 2px 16px rgba(0,0,0,0.35);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.75;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* ========== 浅色模式 ========== */
+        body.light {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: rgba(255,255,255,0.12);
+            --bg-hover: rgba(255,255,255,0.18);
+            --text-primary: #f0f0f0;
+            --text-secondary: #c8c8d4;
+            --text-muted: #8888a0;
+            --border: rgba(255,255,255,0.15);
+            --shadow: 0 2px 16px rgba(0,0,0,0.2);
+        }
+        body.light .topbar { background: rgba(22, 33, 62, 0.9); }
+        body.light .tabs { background: rgba(22, 33, 62, 0.85); }
+
+        /* ========== 顶部导航栏 ========== */
+        .topbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(15, 12, 41, 0.85);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .topbar-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .topbar-actions { display: flex; gap: 8px; align-items: center; }
+        .topbar-btn {
+            padding: 6px 12px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-primary); cursor: pointer; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+        }
+        .topbar-btn:hover { background: var(--bg-hover); }
+
+        /* ========== 搜索栏 ========== */
+        .search-wrap { position: relative; max-width: 400px; }
+        .search-input {
+            width: 100%; padding: 8px 14px 8px 36px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-primary); font-size: 0.9rem; outline: none; transition: border 0.2s;
+        }
+        .search-input:focus { border-color: var(--accent-blue); }
+        .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; }
+
+        /* ========== 标签栏 ========== */
+        .tabs {
+            display: flex; gap: 4px; padding: 12px 20px;
+            background: rgba(22, 27, 51, 0.8);
+            border-bottom: 1px solid var(--border); overflow-x: auto;
+        }
+        .tab {
+            padding: 7px 16px; border-radius: 20px; font-size: 0.85rem;
+            cursor: pointer; white-space: nowrap; transition: all 0.2s;
+            color: var(--text-secondary); border: 1px solid transparent; user-select: none;
+        }
+        .tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+        .tab.active { color: #fff; }
+        .tab.active[data-cat="all"] { background: var(--accent-blue); }
+        .tab.active[data-cat="domestic-economy"] { background: var(--accent-green); }
+        .tab.active[data-cat="domestic-tech"] { background: var(--accent-cyan); }
+        .tab.active[data-cat="domestic-politics"] { background: var(--accent-orange); }
+        .tab.active[data-cat="intl-politics"] { background: var(--accent-red); }
+        .tab.active[data-cat="intl-markets"] { background: var(--accent-pink); }
+        .tab.active[data-cat="intl-tech"] { background: var(--accent-purple); }
+        .tab.active[data-cat="analysis"] { background: var(--accent-blue); }
+
+        /* ========== 主内容区 ========== */
+        .main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+        /* ========== 卡片 ========== */
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+            box-shadow: var(--shadow); transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-1px); }
+        .card-header {
+            padding: 16px 20px; display: flex; align-items: center;
+            justify-content: space-between; cursor: pointer; user-select: none;
+        }
+        .card-header:hover { background: var(--bg-hover); }
+        .card-header-left { display: flex; align-items: center; gap: 10px; }
+        .card-emoji { font-size: 1.3rem; }
+        .card-title { font-size: 1rem; font-weight: 600; }
+        .card-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+        .badge-economy { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+        .badge-tech { background: rgba(57,210,192,0.15); color: var(--accent-cyan); }
+        .badge-politics { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+        .badge-markets { background: rgba(247,120,186,0.15); color: var(--accent-pink); }
+        .badge-analysis { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+        .badge-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+        .badge-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+        .card-toggle { color: var(--text-muted); font-size: 0.8rem; transition: transform 0.3s; }
+        .card.collapsed .card-toggle { transform: rotate(-90deg); }
+        .card.collapsed .card-body { display: none; }
+        .card-body { padding: 0 20px 20px; }
+
+        /* ========== 卡片内部元素 ========== */
+        .news-item { margin-bottom: 16px; }
+        .news-item:last-child { margin-bottom: 0; }
+        .news-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; color: var(--text-primary); }
+        .news-desc { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 6px; }
+        .news-list { padding-left: 18px; }
+        .news-list li { font-size: 0.88rem; color: var(--text-secondary); margin: 3px 0; }
+        .kw { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 0.82em; font-weight: 600; }
+        .kw-green { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+        .kw-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+        .kw-blue { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+        .kw-orange { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+        .kw-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+        .info-row { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; font-size: 0.88rem; color: var(--text-secondary); }
+        .info-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 8px; }
+
+        /* ========== 表格 ========== */
+        .mini-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.85rem; }
+        .mini-table th { text-align: left; padding: 7px 10px; background: var(--bg-hover); border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.8rem; color: var(--text-secondary); }
+        .mini-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+        .mini-table tr:last-child td { border-bottom: none; }
+
+        /* ========== 迷你图表 ========== */
+        .mini-chart { display: flex; align-items: flex-end; gap: 10px; height: 90px; margin: 10px 0; padding: 12px; background: var(--bg-hover); border-radius: 8px; }
+        .mini-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .mini-bar-val { font-size: 0.7rem; font-weight: 600; }
+        .mini-bar { width: 100%; max-width: 44px; border-radius: 4px 4px 0 0; transition: height 0.8s ease; }
+        .mini-bar-label { font-size: 0.65rem; color: var(--text-muted); text-align: center; }
+
+        /* ========== 关注清单 ========== */
+        .watchlist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .watch-item { padding: 10px 12px; background: var(--bg-hover); border-radius: 8px; font-size: 0.85rem; }
+        .watch-item strong { color: var(--text-primary); display: block; margin-bottom: 2px; font-size: 0.8rem; }
+
+        /* ========== 统计栏 ========== */
+        .stats-bar { display: flex; gap: 12px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+        .stat-chip { padding: 8px 16px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.82rem; white-space: nowrap; }
+        .stat-num { font-weight: 700; font-size: 1.1rem; }
+        .stat-num.green { color: var(--accent-green); }
+        .stat-num.red { color: var(--accent-red); }
+        .stat-num.blue { color: var(--accent-blue); }
+        .stat-num.orange { color: var(--accent-orange); }
+
+        /* ========== 搜索无结果 ========== */
+        .no-results { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 1rem; }
+
+        /* ========== 页脚 ========== */
+        .footer { text-align: center; padding: 24px 0; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid var(--border); margin-top: 20px; }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+            .search-wrap { max-width: 100%; order: 3; width: 100%; }
+            .tabs { padding: 10px 12px; }
+            .tab { padding: 6px 12px; font-size: 0.8rem; }
+            .main { padding: 12px 10px; }
+            .card-header { padding: 12px 14px; }
+            .card-body { padding: 0 14px 14px; }
+            .watchlist { grid-template-columns: 1fr; }
+            .stats-bar { gap: 8px; }
+            .stat-chip { padding: 6px 12px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<div class="topbar">
+    <div class="topbar-title">📰 新闻日报</div>
+    <div class="topbar-actions">
+        <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="search-input" type="text" placeholder="搜索新闻关键词..." id="searchInput" oninput="filterCards()">
+        </div>
+        <button class="topbar-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    </div>
+</div>
+
+<!-- ===== 标签栏 ===== -->
+<div class="tabs" id="tabs">
+    <div class="tab active" data-cat="all" onclick="switchTab(this)">📋 全部</div>
+    <div class="tab" data-cat="domestic" onclick="switchTab(this)">🇨🇳 国内</div>
+    <div class="tab" data-cat="domestic-economy" onclick="switchTab(this)">📈 经济</div>
+    <div class="tab" data-cat="domestic-tech" onclick="switchTab(this)">🔬 科技</div>
+    <div class="tab" data-cat="domestic-politics" onclick="switchTab(this)">🏛️ 政治</div>
+    <div class="tab" data-cat="intl" onclick="switchTab(this)">🌍 国际</div>
+    <div class="tab" data-cat="intl-politics" onclick="switchTab(this)">⚔️ 军事</div>
+    <div class="tab" data-cat="intl-markets" onclick="switchTab(this)">💹 市场</div>
+    <div class="tab" data-cat="analysis" onclick="switchTab(this)">🔍 深度分析</div>
+</div>
+
+<!-- ===== 主内容区 ===== -->
+<div class="main">
+
+    <!-- 今日概览统计 -->
+    <div class="stats-bar" id="statsBar">
+        <div class="stat-chip">📊 GDP <span class="stat-num green">+5.0%</span></div>
+        <div class="stat-chip">📈 上证 <span class="stat-num green">4055</span></div>
+        <div class="stat-chip">🚀 创业板 <span class="stat-num green">+3.17%</span></div>
+        <div class="stat-chip">🛢️ 原油 <span class="stat-num red">~$98</span></div>
+        <div class="stat-chip">🤖 GPT-6 <span class="stat-num blue">已发布</span></div>
+        <div class="stat-chip">🚀 神二十 <span class="stat-num green">出舱✓</span></div>
+    </div>
+
+    <!-- ===== 1. 国内 · 经济领域 ===== -->
+    <div class="card" data-cat="domestic domestic-economy" data-keywords="GDP 经济 一季度 工业 消费 投资 进出口 外贸 CPI PPI 房地产 宁德时代 锂电 A股 创业板">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">📈</span>
+                <span class="card-title">国内 · 经济领域</span>
+                <span class="card-badge badge-economy">5条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 一季度GDP同比增长5.0%，国民经济实现良好开局</div>
+                <div class="news-desc">国家统计局4月16日公布"成绩单"，<span class="kw kw-green">GDP 33.4万亿元</span>，同比增速比上年四季度加快0.5个百分点。在中东局势冲击全球经济的大背景下，中国经济展现出强大韧性。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-green">+5.0%</span> GDP总量334193亿元，环比增长1.3%</li>
+                    <li><span class="kw kw-blue">+6.1%</span> 规上工业增加值，高技术制造业<span class="kw kw-purple">+12.5%</span></li>
+                    <li><span class="kw kw-orange">+15.0%</span> 进出口总额118380亿元，出口+11.9%，进口+19.6%</li>
+                    <li><span class="kw kw-blue">+2.4%</span> 社零总额127695亿元，网上零售+8.0%</li>
+                    <li><span class="kw kw-orange">1.7%</span> 固投同比（上年全年为-3.8%），基建投资+8.9%</li>
+                </ul>
+                <table class="mini-table">
+                    <tr><th>核心指标</th><th>数据</th><th>变化</th></tr>
+                    <tr><td>CPI</td><td>同比+0.9%</td><td>核心CPI +1.2%</td></tr>
+                    <tr><td>PPI</td><td>3月转正+0.5%</td><td>全年-0.6%</td></tr>
+                    <tr><td>城镇调查失业率</td><td>5.3%</td><td>与上年同期持平</td></tr>
+                    <tr><td>居民可支配收入</td><td>12782元</td><td>名义+4.9%，实际+4.0%</td></tr>
+                </table>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>国家统计局、央视网</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>经济开局稳健，新动能快速成长。高技术制造业增加值+12.5%成为最大亮点，AI日均调用量突破140万亿词元，绿色转型加速推进。但房地产投资仍下降11.2%，消费恢复力度有待加强。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">2. A股三大指数集体走强，创业板指创近11年新高</div>
+                <div class="news-desc">4月16日A股放量上攻，<span class="kw kw-green">创业板指大涨3.17%</span>报3626点，刷新2015年7月以来新高。沪深两市成交23417亿元，近4300只个股上涨。</div>
+                <div class="mini-chart">
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-green);">+0.70%</div>
+                        <div class="mini-bar" style="height:22%;background:var(--accent-green);"></div>
+                        <div class="mini-bar-label">上证指数</div>
+                    </div>
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-green);">+2.05%</div>
+                        <div class="mini-bar" style="height:64%;background:var(--accent-green);"></div>
+                        <div class="mini-bar-label">深证成指</div>
+                    </div>
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-green);">+3.17%</div>
+                        <div class="mini-bar" style="height:100%;background:var(--accent-cyan);"></div>
+                        <div class="mini-bar-label">创业板指</div>
+                    </div>
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-green);">+1.67%</div>
+                        <div class="mini-bar" style="height:52%;background:var(--accent-purple);"></div>
+                        <div class="mini-bar-label">科创综指</div>
+                    </div>
+                </div>
+                <ul class="news-list">
+                    <li><span class="kw kw-green">算力概念</span>再掀涨停潮，AI应用全面活跃</li>
+                    <li><span class="kw kw-green">宁德时代</span>一季报净利润207亿元+48%，市值突破2万亿跃居A股第三</li>
+                    <li><span class="kw kw-purple">锂矿概念</span>全线爆发，锂矿指数+4.32%，多股涨停</li>
+                    <li><span class="kw kw-blue">储能板块</span>持续升温，圣阳股份录得6连板</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>上海证券报、财联社</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>AI+新能源双主线共振推动市场走强。4月17日早盘三大指数涨跌互现，CPO、锂矿题材走强，市场延续结构性行情。需关注高位板块的轮动节奏和量能变化。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">3. 新质生产力加速落地：AI商业化、航空航天、量子科技多点开花</div>
+                <div class="news-desc">国新办发布会介绍，一季度<span class="kw kw-purple">高技术制造业增加值+12.5%</span>，占规上工业比重提至16.9%。AI日均调用量突破140万亿词元，环比增长超40%。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-cyan">集成电路制造</span>行业增加值<span class="kw kw-purple">+49.4%</span>，电子专用材料+32.5%</li>
+                    <li><span class="kw kw-orange">航空航天器</span>制造业增长17.7%，飞机制造增长27.3%</li>
+                    <li><span class="kw kw-green">锂电产量</span>+40.8%，风力发电机组+30.1%，电动汽车出口+77.5%</li>
+                    <li>设备工具器购置投资+13.9%，传统产业改造加速</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>央视网、新华社</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>新质生产力从概念走向规模化落地。AI商业化应用、高端制造和绿色转型成为经济增长的三驾新马车，对冲了房地产下行压力。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">4. 商务部：外贸延续强劲态势，民企进出口增长16.2%</div>
+                <div class="news-desc">商务部4月16日例行发布会传递积极信号。一季度<span class="kw kw-green">外贸总额同比增长15%</span>，机电产品出口增长18.3%，外需成为经济重要支撑。</div>
+                <ul class="news-list">
+                    <li>民营企业进出口增长16.2%，继续发挥外贸主力军作用</li>
+                    <li>机电产品出口增长18.3%，出口结构持续优化</li>
+                    <li>进口增长19.6%超出口，反映内需回暖</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>商务部</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>外贸高增为"稳增长"提供关键支撑，但需关注中东局势对全球供应链和航运的潜在冲击。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">5. 中央财政继续支持城市更新行动，基建投资增长8.9%</div>
+                <div class="news-desc">2026年中央财政继续支持部分城市实施城市更新行动。<span class="kw kw-blue">基建投资同比增长8.9%</span>，是拉动固投回正的主要力量（上年全年固投下降3.8%）。</div>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>中国网财经</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>基建发力配合"三大工程"推进，稳投资效果显现。但房地产开发投资仍下降11.2%，民间投资（-2.2%）恢复较慢，需持续观察。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 2. 国内 · 科技领域 ===== -->
+    <div class="card" data-cat="domestic domestic-tech" data-keywords="AI 人工智能 GPT DeepSeek 华为 昇腾 大模型 神舟二十一号 出舱 航天 芯片 半导体 斯坦福报告">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🔬</span>
+                <span class="card-title">国内 · 科技领域</span>
+                <span class="card-badge badge-tech">3条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 神舟二十一号乘组圆满完成第三次出舱活动，张陆刷新个人出舱纪录</div>
+                <div class="news-desc">北京时间4月17日01时36分，经过约<span class="kw kw-green">5.5小时</span>出舱活动，张陆、武飞在空间站机械臂配合下完成空间碎片防护装置安装及舱外设备巡检等任务。</div>
+                <ul class="news-list">
+                    <li>航天员<span class="kw kw-purple">张陆</span>累计完成<span class="kw kw-green">7次</span>出舱活动，刷新中国航天员个人出舱次数纪录</li>
+                    <li>张洪章在舱内配合，三人协同完成任务</li>
+                    <li>本次任务为神舟二十一号乘组的第三次出舱</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>中国载人航天工程办公室、新华社、央视网</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>中国空间站常态化运营持续推进，出舱活动频次和复杂度不断提升。张陆7次出舱标志着中国航天员太空作业能力迈上新台阶。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">2. 斯坦福AI指数报告：中国多项AI指标占据优势</div>
+                <div class="news-desc">斯坦福大学HAI发布<span class="kw kw-blue">423页</span>《2026年AI指数报告》，显示中美AI模型性能差距明显缩小，全球企业AI采用率达<span class="kw kw-green">88%</span>。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-green">中国优势</span>：论文发表数量、被引频次、专利总量、工业机器人安装量领先</li>
+                    <li><span class="kw kw-purple">美国优势</span>：顶级AI模型产出数量、高影响力专利、AI数据中心规模、AI投资</li>
+                    <li>2025年前沿模型已在博士级科学问题、多模态推理等领域达到或超过人类水平</li>
+                    <li>AI发展伴随高能耗，"负责任AI"治理能力滞后</li>
+                    <li>美国对全球AI人才吸引力出现下降，"AI主权"成为各国政策重点</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>斯坦福大学HAI、新华社、央视网</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>中国AI在论文和专利"量"上占优，但"质"上仍有追赶空间。全球AI人才流动格局正发生变化，为中国吸引海外AI人才提供窗口期。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">3. 华为AI+工业加速落地，国产算力芯片从"备胎"走向"主力"</div>
+                <div class="news-desc">华为同日落地两个AI+工业项目：<span class="kw kw-orange">柳钢"玄铁"大模型</span>和<span class="kw kw-orange">瓮福智慧工厂</span>。配合DeepSeek V4全面适配昇腾芯片，国产AI算力生态加速成熟。</div>
+                <ul class="news-list">
+                    <li>广西柳钢集团×华为×中国移动：发布广西首个钢铁行业大模型"玄铁"</li>
+                    <li>贵州瓮福集团×华为：智慧工厂全球样板点正式投产</li>
+                    <li>DeepSeek V4（预计4月底发布）全面适配华为昇腾芯片</li>
+                    <li>阿里、字节、腾讯等已预订数十万片国产AI算力芯片</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>人人都是产品经理、21世纪经济报道</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>大模型+工业场景加速落地，国产算力生态正从"可用"走向"好用"。深圳电博会亦展示AI浪潮下国产芯片突围态势，产业链自主可控持续推进。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 3. 国内 · 政治领域 ===== -->
+    <div class="card" data-cat="domestic domestic-politics" data-keywords="政策 新质生产力 就业 两会 城市更新 统筹发展 高质量就业">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🏛️</span>
+                <span class="card-title">国内 · 政治领域</span>
+                <span class="card-badge badge-politics">2条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 政策聚焦：统筹发展新质生产力与促进高质量充分就业</div>
+                <div class="news-desc">人民论坛网刊文强调，发展<span class="kw kw-purple">新质生产力</span>不能脱离就业保障，需在产业升级中创造更多高质量岗位。一季度城镇调查失业率5.3%，就业压力略有增加。</div>
+                <ul class="news-list">
+                    <li>高技术产业快速发展为就业提供新空间，但传统产业转型带来结构性压力</li>
+                    <li>信息传输软件和信息技术服务业增加值+10.6%，租赁和商务服务业+12.2%</li>
+                    <li>全国城市联合招聘春季专场活动持续开展</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>人民论坛网、国家统计局</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>就业是今年经济工作的重中之重。如何在AI和自动化冲击下实现"高质量充分就业"，考验政策精准度。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">2. 2026全国两会后续：各项政策部署加速落地</div>
+                <div class="news-desc">两会后各项政策加速推进。<span class="kw kw-blue">"民生保障""社会治理"</span>位居网民关注热词前三。市场监管总局启动CCC认证改革，城市更新行动获中央财政持续支持。</div>
+                <ul class="news-list">
+                    <li>中央财政继续支持城市更新行动，基础设施投资+8.9%</li>
+                    <li>市场监管总局启动CCC认证制度改革，优化营商环境</li>
+                    <li>3月外汇交易保持活跃，外汇供求更加平衡</li>
+                    <li>全国城市联合招聘春季专场推出多场服务活动</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>人民网、央视网、中国政府网</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>两会政策密集落地期，稳增长、促改革、惠民生三条主线并行推进，政策确定性增强有利于市场预期稳定。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 4. 国际 · 军事/地缘 ===== -->
+    <div class="card" data-cat="intl intl-politics" data-keywords="美国 伊朗 以色列 中东 北约 霍尔木兹海峡 俄乌 封锁 制裁 地缘政治 军事冲突">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">⚔️</span>
+                <span class="card-title">国际 · 军事/地缘</span>
+                <span class="card-badge badge-red">3条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 美伊局势持续紧张：海上封锁实施，北约面临"生存危机"</div>
+                <div class="news-desc">美国4月13日对伊朗实施<span class="kw kw-red">海上交通封锁</span>，威胁击毁靠近封锁区的伊朗舰艇。北约内部出现前所未有的分裂，多个成员国明确拒绝参与。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-red">法国</span>拒绝以色列通过其空域运送武器；<span class="kw kw-red">意大利</span>拒绝美军飞机降落</li>
+                    <li><span class="kw kw-orange">西班牙</span>关闭领空并拒绝美军使用基地；<span class="kw kw-orange">英国</span>主持40余国会议另起炉灶</li>
+                    <li>特朗普称北约"纸老虎"，威胁"退出北约"；防长、国务卿警告"从欧洲撤军"</li>
+                    <li>美智库专家指出美以行动正"永久性分裂北约"，北约面临"名实分离"</li>
+                    <li>美伊伊斯兰堡谈判历时21小时无果而终</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-red);"></span>
+                    <span><strong>来源：</strong>人民日报海外版、央视网、观察者网</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>这是北约成立以来最严重的内部危机之一。如果美伊两周内谈判无果，可能爆发更大规模冲突，全球能源供应链和金融稳定面临重大风险。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">2. 俄乌冲突持续：乌军称处决事件频发，战线胶着</div>
+                <div class="news-desc">俄乌前线战事持续胶着。联合国人权监测团确认多起战俘被处决事件，2024年全年至少发生91起战场处决，冲突的残酷程度仍在升级。</div>
+                <ul class="news-list">
+                    <li>联合国确认2024年8月至2025年2月有79起处决事件、24起独立事件</li>
+                    <li>俄罗斯联邦安全会议评论称五角大楼继续增兵中东</li>
+                    <li>中法高级军官安全政策研讨班在法国举办，两国军事交流持续推进</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>中华人民共和国国防部、知乎</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>俄乌冲突进入消耗战阶段，中东局势分散了西方注意力。中国在俄乌间保持劝和促谈立场，同时加强与其他大国的军事外交。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">3. 中东僵局加剧全球三重危机：石油、粮食、债务</div>
+                <div class="news-desc">霍尔木兹海峡梗阻引发<span class="kw kw-red">国际油价飙升</span>，同时化肥短缺威胁粮食安全，多重危机叠加令发展中国家面临严峻挑战。IMF最新报告警告金融稳定风险加剧。</div>
+                <ul class="news-list">
+                    <li>国际油价一度逼近<span class="kw kw-red">$100/桶</span>，欧佩克维持2026年产量预估</li>
+                    <li>美国能源部长警告能源价格可能持续上涨直至海峡恢复航运</li>
+                    <li>IMF《全球金融稳定报告》评估中东冲突对金融体系的冲击</li>
+                    <li>伊朗将使用替代港口应对封锁，但航运效率大幅下降</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>新华社、IMF、知乎</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>中东僵局如持续，将通过油价传导推高全球通胀，进一步推迟美联储降息，对中国外贸和制造业成本形成压力。但中国一季度外贸已展现强韧性，内需回暖也在对冲外部风险。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 5. 国际 · 金融市场 ===== -->
+    <div class="card" data-cat="intl intl-markets" data-keywords="美股 美联储 降息 CPI PPI 通胀 比特币 汇率 美元 原油 黄金">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">💹</span>
+                <span class="card-title">国际 · 金融市场</span>
+                <span class="card-badge badge-markets">3条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 美国通胀"双超预期"：CPI、PPI连续走高，降息预期持续推迟</div>
+                <div class="news-desc">美国3月<span class="kw kw-red">CPI和PPI数据连续超预期</span>，通胀粘性居高不下。市场大幅下调美联储降息预期，全球股市进入偏弱周期。</div>
+                <ul class="news-list">
+                    <li>3月CPI和PPI均超市场预期，通胀"最后一公里"异常顽固</li>
+                    <li>市场持续下调年内降息次数与时点，高利率环境或将延长</li>
+                    <li>花旗等机构认为降息仍依赖中东停火与油价回落两大前提</li>
+                    <li>荷兰合作银行预计美联储将在2026年11月中期选举前降至中性利率</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-red);"></span>
+                    <span><strong>来源：</strong>华尔街见闻、金融界、雪球</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>美国"高利率+高通胀"组合使中美货币政策分化加剧，人民币汇率承压但外汇供求更趋平衡。对中国而言，美联储推迟降息利好外资流入A股。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">2. 全球股市结构分化：美股震荡回升，A股走出独立行情</div>
+                <div class="news-desc">全球股市进入偏弱周期，各市场涨跌互现。美股三大指数此前集体收涨，<span class="kw kw-green">标普收复年内跌幅</span>，芯片股爆发带动纳斯达克走强。A股在AI+新能源双主线推动下表现强劲。</div>
+                <ul class="news-list">
+                    <li>美股标普500收复年内全部跌幅，投资者对局势缓和抱有期待</li>
+                    <li>芯片股全线爆发，闪迪等半导体公司涨幅显著</li>
+                    <li>A股创业板指创近11年新高，走出一波独立上涨行情</li>
+                    <li>恒生指数受中东局势影响波动加大，港股科技股分化</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>雪球、金融界、上海证券报</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>中美股市走势分化反映两国经济基本面差异。中国经济在一季度展现韧性，A股科技成长主线清晰，但需警惕地缘风险带来的外部冲击。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">3. 大宗商品市场：油价高位震荡，比特币突破$74000</div>
+                <div class="news-desc">中东局势主导大宗商品市场。<span class="kw kw-red">国际油价维持高位</span>，欧佩克维持2026年产量预估不变。加密货币市场热度攀升，比特币升破74000美元。</div>
+                <ul class="news-list">
+                    <li>纽约原油期货在$97-100区间震荡，取决于霍尔木兹海峡局势</li>
+                    <li>国际贵金属价格普遍收跌后小幅反弹，黄金白银保持强势</li>
+                    <li>比特币日内涨幅达5.01%，突破$74000，加密市场情绪回暖</li>
+                    <li>美联储高利率环境下，黄金作为避险资产持续受到青睐</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>知乎、金融界、华尔街见闻</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>油价高位将推高中国进口成本和PPI，但中国一季度PPI已转正，绿色能源转型正在降低石油依赖。加密货币作为另类资产持续吸引资金流入。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 6. 国际 · 科技领域 ===== -->
+    <div class="card" data-cat="intl intl-tech" data-keywords="GPT-6 OpenAI Anthropic Meta AI 芯片 AI投资 神经计算机 斯坦福报告 大模型">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🤖</span>
+                <span class="card-title">国际 · 科技领域</span>
+                <span class="card-badge badge-purple">3条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. GPT-6正式发布：200万Token上下文，性能暴涨40%</div>
+                <div class="news-desc">OpenAI于4月14日正式发布<span class="kw kw-purple">GPT-6</span>（代号"Spud/土豆"），支持200万Token上下文窗口，性能较上代提升40%，在SWE-bench测试中展现出与人类专家相当的编程能力。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-purple">200万Token</span>上下文窗口，可处理超大规模文档和代码库</li>
+                    <li>预训练于3月17日完成，性能提升40%，SWE-bench达到人类专家水平</li>
+                    <li>奥特曼称其为"AGI的最后冲刺"，安全团队施压要求明确能力边界</li>
+                    <li>AI大模型领域4月密集发布：仅上旬就有12款新模型发布、3起行业级融资</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>人人都是产品经理、知乎、新浪AI</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>GPT-6的发布将进一步推动AI应用落地。但值得关注的是，OpenAI在企业AI市场中的份额已降至27%，Anthropic以73%的份额大幅领先，AI市场竞争格局正在重塑。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">2. Anthropic年化收入破300亿美元，企业AI市场格局生变</div>
+                <div class="news-desc"><span class="kw kw-green">Anthropic年化收入突破300亿美元</span>（2025年底仅90亿美元），在企业AI工具新采购支出中占比高达73%，OpenAI降至27%。Anthropic正考虑自研芯片。</div>
+                <ul class="news-list">
+                    <li>年化收入同比增长超3倍，从90亿跃升至300亿美元</li>
+                    <li>企业AI新采购份额：Anthropic 73% vs OpenAI 27%，格局逆转</li>
+                    <li>正考虑自研芯片，与谷歌、博通达成扩展合作协议</li>
+                    <li>AI推理需求爆发推动专用AI芯片市场快速增长，PCB行业迎量价齐升</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>人人都是产品经理</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>Anthropic的崛起标志着AI市场竞争从"模型能力"转向"企业服务"。国产AI厂商需加速商业化落地，在垂直领域建立护城河。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">3. Meta提出"神经计算机"概念，AI架构创新加速</div>
+                <div class="news-desc">Meta AI与KAUST联合发表75页论文，提出<span class="kw kw-blue">"Neural Computer"</span>新概念，让AI模型内部直接模拟计算机运行状态处理复杂任务，LSTM发明者Jürgen Schmidhuber担任通讯作者。</div>
+                <ul class="news-list">
+                    <li>核心创新：AI内部模拟计算机运行，而非调用外部工具</li>
+                    <li>Meta 2026年资本支出上限达<span class="kw kw-purple">1350亿美元</span>，超60%投入AI数据中心</li>
+                    <li>定制芯片研发加速，支撑下一代多模态模型Muse Spark训练</li>
+                    <li>AI基础设施军备竞赛白热化，科技巨头资本开支持续攀升</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-green);"></span>
+                    <span><strong>来源：</strong>钛媒体、人人都是产品经理</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>影响评估：</strong>"神经计算机"概念可能代表下一代AI架构的重要方向。科技巨头的巨额AI投入正在重塑半导体、能源等产业链格局。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 7. 深度分析 ===== -->
+    <div class="card" data-cat="analysis" data-keywords="深度分析 经济展望 地缘风险 AI竞争 市场趋势">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🔍</span>
+                <span class="card-title">深度分析</span>
+                <span class="card-badge badge-analysis">2条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 多棱镜透视：一季度中国经济"成绩单"背后的结构之变</div>
+                <div class="news-desc">一季度GDP 5.0%的增速看似"平稳"，但结构层面的变化更值得关注——<span class="kw kw-purple">新质生产力正在替代房地产成为经济新引擎</span>。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-green">出口引擎重启</span>：外贸+15%成为最大增量来源，机电产品出口+18.3%反映产业升级成效</li>
+                    <li><span class="kw kw-blue">投资结构质变</span>：基建+8.9%托底，高技术投资+7.4%，房地产拖累收窄但仍存压</li>
+                    <li><span class="kw kw-purple">AI从概念到规模</span>：日均调用量140万亿词元，集成电路制造+49.4%，商业化闭环正在形成</li>
+                    <li><span class="kw kw-orange">消费温和复苏</span>：社零+2.4%不算亮眼，但服务零售+5.5%和网上零售+8.0%显示新消费形态正在崛起</li>
+                    <li><span class="kw kw-red">隐忧犹存</span>：房地产投资-11.2%，民间投资-2.2%，就业压力需持续关注</li>
+                </ul>
+                <div class="watchlist">
+                    <div class="watch-item">
+                        <strong>📊 后续关注指标</strong>
+                        4月PMI、社融数据、房地产销售
+                    </div>
+                    <div class="watch-item">
+                        <strong>⚠️ 风险因素</strong>
+                        中东局势升级、油价突破$110、外贸订单回落
+                    </div>
+                    <div class="watch-item">
+                        <strong>🚀 增长亮点</strong>
+                        AI商业化、新能源出口、高端制造
+                    </div>
+                    <div class="watch-item">
+                        <strong>📈 政策预期</strong>
+                        财政发力空间充足、降准降息窗口仍在
+                    </div>
+                </div>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>核心判断：</strong>中国经济正处于新旧动能转换的关键期。一季度数据表明转型方向正确、节奏可控，但外部不确定性（中东冲突、美联储政策）和内部结构问题（房地产、就业）仍是主要挑战。</span>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-title">2. 2026 Q2地缘政治展望：中东困局、北约裂痕与多极加速</div>
+                <div class="news-desc">美国新线战略与政策研究所发布Q2地缘政治趋势报告。核心判断：<span class="kw kw-red">全球秩序正加速走向多极化</span>，中东冲突成为催化剂。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-red">北约危机</span>：美以伊战事导致北约"名实分离"，欧洲寻求战略自主</li>
+                    <li><span class="kw kw-orange">中东困局</span>：美伊两周谈判窗口期如无突破，冲突可能进一步升级</li>
+                    <li><span class="kw kw-blue">金融风险</span>：IMF警告中东冲突加剧全球金融稳定风险</li>
+                    <li><span class="kw kw-green">中国机遇</span>：中东乱局中中国外交斡旋空间扩大，一带一路重要性提升</li>
+                    <li><span class="kw kw-purple">AI竞争</span>：AI主权成为各国政策重点，科技脱钩加速</li>
+                </ul>
+                <div class="info-row" style="margin-top:8px;">
+                    <span class="info-dot" style="background:var(--accent-blue);"></span>
+                    <span><strong>核心判断：</strong>2026年Q2可能是全球格局重塑的关键季度。北约裂痕深化可能加速欧洲战略自主进程，中东局势走向将直接影响全球经济复苏节奏。对中国而言，"稳住阵脚、练好内功"仍是最佳策略。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>📄 基于2026-04-17各主要媒体报道 · ⚡ 由小艾子整理</p>
+        <p style="margin-top:4px;">双击HTML文件即可打开 · 支持电脑和手机 📱</p>
+        <p style="margin-top:4px;color:var(--text-muted);">💡 试试：搜索关键词或点击上方标签筛选分类</p>
+    </div>
+</div>
+
+<script>
+    // 标签切换
+    function switchTab(el) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        const cat = el.dataset.cat;
+        let visible = 0;
+        document.querySelectorAll('.card').forEach(card => {
+            const cats = card.dataset.cat || '';
+            const match = cat === 'all' || cats.includes(cat);
+            card.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        document.querySelectorAll('.no-results').forEach(n => n.remove());
+        if (visible === 0) {
+            document.querySelector('.main').insertAdjacentHTML('beforeend',
+                '<div class="no-results">没有找到匹配的新闻</div>');
+        }
+    }
+
+    // 卡片折叠
+    function toggleCard(header) {
+        header.closest('.card').classList.toggle('collapsed');
+    }
+
+    // 搜索过滤（带高亮）
+    function filterCards() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        if (query) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tab[data-cat="all"]').classList.add('active');
+        }
+        let visible = 0;
+        document.querySelectorAll('.card').forEach(card => {
+            const keywords = (card.dataset.keywords || '') + ' ' + card.textContent;
+            const match = !query || keywords.toLowerCase().includes(query);
+            card.style.display = match ? '' : 'none';
+            if (match) {
+                visible++;
+                card.classList.remove('collapsed');
+                if (query) {
+                    card.querySelectorAll('.news-title, .news-desc').forEach(el => {
+                        const original = el.dataset.original || el.innerHTML;
+                        el.dataset.original = original;
+                        const regex = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                        el.innerHTML = original.replace(regex, '<mark style="background:rgba(88,166,255,0.3);color:inherit;padding:0 2px;border-radius:2px;">$1</mark>');
+                    });
+                } else {
+                    card.querySelectorAll('.news-title, .news-desc').forEach(el => {
+                        if (el.dataset.original) el.innerHTML = el.dataset.original;
+                    });
+                }
+            }
+        });
+        document.querySelectorAll('.no-results').forEach(n => n.remove());
+        if (visible === 0) {
+            document.querySelector('.main').insertAdjacentHTML('beforeend',
+                '<div class="no-results">没有找到包含"' + query + '"的新闻</div>');
+        }
+    }
+
+    // 深色/浅色模式
+    let isDark = true;
+    function toggleTheme() {
+        isDark = !isDark;
+        document.body.classList.toggle('light', !isDark);
+        document.getElementById('themeBtn').textContent = isDark ? '🌙' : '✨';
+    }
+
+    // 检查系统偏好
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        isDark = false;
+        document.body.classList.add('light');
+        document.getElementById('themeBtn').textContent = '✨';
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-04-24 新闻总结</title>
+    <style>
+        /* ========== 全局变量 ========== */
+        :root {
+            --bg-primary: #0f0c29;
+            --bg-secondary: #161b33;
+            --bg-card: rgba(48, 43, 99, 0.45);
+            --bg-hover: rgba(255,255,255,0.1);
+            --text-primary: #e6edf3;
+            --text-secondary: #b0b8c8;
+            --text-muted: #6e7a8a;
+            --border: rgba(255,255,255,0.12);
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-orange: #d29922;
+            --accent-purple: #bc8cff;
+            --accent-pink: #f778ba;
+            --accent-cyan: #39d2c0;
+            --shadow: 0 2px 16px rgba(0,0,0,0.35);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.75;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* ========== 浅色模式 ========== */
+        body.light {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: rgba(255,255,255,0.12);
+            --bg-hover: rgba(255,255,255,0.18);
+            --text-primary: #f0f0f0;
+            --text-secondary: #c8c8d4;
+            --text-muted: #8888a0;
+            --border: rgba(255,255,255,0.15);
+            --shadow: 0 2px 16px rgba(0,0,0,0.2);
+        }
+        body.light .topbar { background: rgba(22, 33, 62, 0.9); }
+        body.light .tabs { background: rgba(22, 33, 62, 0.85); }
+
+        /* ========== 顶部导航栏 ========== */
+        .topbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(15, 12, 41, 0.85);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .topbar-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .topbar-actions { display: flex; gap: 8px; align-items: center; }
+        .topbar-btn {
+            padding: 6px 12px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-primary); cursor: pointer; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+        }
+        .topbar-btn:hover { background: var(--bg-hover); }
+
+        /* ========== 搜索栏 ========== */
+        .search-wrap { position: relative; max-width: 400px; }
+        .search-input {
+            width: 100%; padding: 8px 14px 8px 36px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-primary); font-size: 0.9rem; outline: none; transition: border 0.2s;
+        }
+        .search-input:focus { border-color: var(--accent-blue); }
+        .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; }
+
+        /* ========== 标签栏 ========== */
+        .tabs {
+            display: flex; gap: 4px; padding: 12px 20px;
+            background: rgba(22, 27, 51, 0.8);
+            border-bottom: 1px solid var(--border); overflow-x: auto;
+        }
+        .tab {
+            padding: 7px 16px; border-radius: 20px; font-size: 0.85rem;
+            cursor: pointer; white-space: nowrap; transition: all 0.2s;
+            color: var(--text-secondary); border: 1px solid transparent; user-select: none;
+        }
+        .tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+        .tab.active { color: #fff; }
+        .tab.active[data-cat="all"] { background: var(--accent-blue); }
+        .tab.active[data-cat="domestic-economy"] { background: var(--accent-green); }
+        .tab.active[data-cat="domestic-tech"] { background: var(--accent-cyan); }
+        .tab.active[data-cat="domestic-politics"] { background: var(--accent-orange); }
+        .tab.active[data-cat="intl-politics"] { background: var(--accent-red); }
+        .tab.active[data-cat="intl-markets"] { background: var(--accent-pink); }
+        .tab.active[data-cat="intl-tech"] { background: var(--accent-purple); }
+        .tab.active[data-cat="domestic-industry"] { background: var(--accent-cyan); }
+        .tab.active[data-cat="analysis"] { background: var(--accent-blue); }
+
+        /* ========== 主内容区 ========== */
+        .main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+        /* ========== 卡片 ========== */
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+            box-shadow: var(--shadow); transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-1px); }
+        .card-header {
+            padding: 16px 20px; display: flex; align-items: center;
+            justify-content: space-between; cursor: pointer; user-select: none;
+        }
+        .card-header:hover { background: var(--bg-hover); }
+        .card-header-left { display: flex; align-items: center; gap: 10px; }
+        .card-emoji { font-size: 1.3rem; }
+        .card-title { font-size: 1rem; font-weight: 600; }
+        .card-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+        .badge-economy { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+        .badge-tech { background: rgba(57,210,192,0.15); color: var(--accent-cyan); }
+        .badge-politics { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+        .badge-markets { background: rgba(247,120,186,0.15); color: var(--accent-pink); }
+        .badge-analysis { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+        .badge-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+        .badge-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+        .card-toggle { color: var(--text-muted); font-size: 0.8rem; transition: transform 0.3s; }
+        .card.collapsed .card-toggle { transform: rotate(-90deg); }
+        .card.collapsed .card-body { display: none; }
+        .card-body { padding: 0 20px 20px; }
+
+        /* ========== 卡片内部元素 ========== */
+        .news-item { margin-bottom: 16px; }
+        .news-item:last-child { margin-bottom: 0; }
+        .news-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; color: var(--text-primary); }
+        .news-desc { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 6px; }
+        .news-list { padding-left: 18px; }
+        .news-list li { font-size: 0.88rem; color: var(--text-secondary); margin: 3px 0; }
+        .kw { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 0.82em; font-weight: 600; }
+        .kw-green { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+        .kw-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+        .kw-blue { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+        .kw-orange { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+        .kw-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+        .info-row { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; font-size: 0.88rem; color: var(--text-secondary); }
+        .info-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 8px; }
+
+        /* ========== 表格 ========== */
+        .mini-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.85rem; }
+        .mini-table th { text-align: left; padding: 7px 10px; background: var(--bg-hover); border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.8rem; color: var(--text-secondary); }
+        .mini-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+        .mini-table tr:last-child td { border-bottom: none; }
+
+        /* ========== 迷你图表 ========== */
+        .mini-chart { display: flex; align-items: flex-end; gap: 10px; height: 90px; margin: 10px 0; padding: 12px; background: var(--bg-hover); border-radius: 8px; }
+        .mini-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .mini-bar-val { font-size: 0.7rem; font-weight: 600; }
+        .mini-bar { width: 100%; max-width: 44px; border-radius: 4px 4px 0 0; transition: height 0.8s ease; }
+        .mini-bar-label { font-size: 0.65rem; color: var(--text-muted); text-align: center; }
+
+        /* ========== 关注清单 ========== */
+        .watchlist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .watch-item { padding: 10px 12px; background: var(--bg-hover); border-radius: 8px; font-size: 0.85rem; }
+        .watch-item strong { color: var(--text-primary); display: block; margin-bottom: 2px; font-size: 0.8rem; }
+
+        /* ========== 统计栏 ========== */
+        .stats-bar { display: flex; gap: 12px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+        .stat-chip { padding: 8px 16px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.82rem; white-space: nowrap; }
+        .stat-num { font-weight: 700; font-size: 1.1rem; }
+        .stat-num.green { color: var(--accent-green); }
+        .stat-num.red { color: var(--accent-red); }
+        .stat-num.blue { color: var(--accent-blue); }
+        .stat-num.orange { color: var(--accent-orange); }
+
+        /* ========== 搜索无结果 ========== */
+        .no-results { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 1rem; }
+
+        /* ========== 页脚 ========== */
+        .footer { text-align: center; padding: 24px 0; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid var(--border); margin-top: 20px; }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+            .search-wrap { max-width: 100%; order: 3; width: 100%; }
+            .tabs { padding: 10px 12px; }
+            .tab { padding: 6px 12px; font-size: 0.8rem; }
+            .main { padding: 12px 10px; }
+            .card-header { padding: 12px 14px; }
+            .card-body { padding: 0 14px 14px; }
+            .watchlist { grid-template-columns: 1fr; }
+            .stats-bar { gap: 8px; }
+            .stat-chip { padding: 6px 12px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<div class="topbar">
+    <div class="topbar-title">📰 新闻日报</div>
+    <div class="topbar-actions">
+        <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="search-input" type="text" placeholder="搜索新闻关键词..." id="searchInput" oninput="filterCards()">
+        </div>
+        <button class="topbar-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    </div>
+</div>
+
+<!-- ===== 标签栏（按需增减） ===== -->
+<div class="tabs" id="tabs">
+    <div class="tab active" data-cat="all" onclick="switchTab(this)">📋 全部</div>
+    <div class="tab" data-cat="domestic" onclick="switchTab(this)">🇨🇳 国内</div>
+    <div class="tab" data-cat="domestic-economy" onclick="switchTab(this)">📈 经济</div>
+    <div class="tab" data-cat="domestic-tech" onclick="switchTab(this)">🔬 科技</div>
+    <div class="tab" data-cat="domestic-politics" onclick="switchTab(this)">🏛️ 政治</div>
+    <div class="tab" data-cat="domestic-industry" onclick="switchTab(this)">🏠 产业</div>
+    <div class="tab" data-cat="intl" onclick="switchTab(this)">🌍 国际</div>
+    <div class="tab" data-cat="intl-politics" onclick="switchTab(this)">⚔️ 军事</div>
+    <div class="tab" data-cat="intl-markets" onclick="switchTab(this)">💹 市场</div>
+    <div class="tab" data-cat="intl-tech" onclick="switchTab(this)">🧪 科技</div>
+    <div class="tab" data-cat="analysis" onclick="switchTab(this)">🔍 深度分析</div>
+</div>
+
+<!-- ===== 主内容区 ===== -->
+<div class="main">
+
+    <!-- 今日概览统计（可选，放当天的关键数据指标） -->
+    <div class="stats-bar" id="statsBar">
+        <!-- 示例：<div class="stat-chip">📊 GDP <span class="stat-num green">+5.0%</span></div> -->
+    </div>
+
+    <!-- ===== 新闻卡片模板 ===== -->
+    <!--
+    每个分类一个卡片，结构如下：
+
+    <div class="card" data-cat="domestic domestic-economy" data-keywords="关键词1 关键词2 关键词3">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">📈</span>
+                <span class="card-title">国内 · 经济领域</span>
+                <span class="card-badge badge-economy">N条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 新闻标题</div>
+                <div class="news-desc">新闻描述，可用 <span class="kw kw-green">关键词标签</span></div>
+                <ul class="news-list">
+                    <li>要点一</li>
+                    <li>要点二</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 另一条新闻</div>
+                <div class="news-desc">描述</div>
+            </div>
+        </div>
+    </div>
+
+    可用 badge 类型：badge-economy / badge-tech / badge-politics / badge-markets / badge-analysis / badge-red / badge-purple
+    可用 data-cat：domestic / domestic-economy / domestic-tech / domestic-politics / intl / intl-politics / intl-markets / intl-tech / analysis
+    可用关键词颜色：kw-green / kw-red / kw-blue / kw-orange / kw-purple
+    可用 info-dot 颜色：var(--accent-green/red/orange/blue/pink/purple/cyan)
+
+    特殊组件：
+    - 表格：<table class="mini-table"><tr><th>列1</th><th>列2</th></tr><tr><td>值1</td><td>值2</td></tr></table>
+    - 迷你柱状图：.mini-chart > .mini-bar-group > .mini-bar-val + .mini-bar + .mini-bar-label
+    - 关注清单：.watchlist > .watch-item
+    -->
+
+        <div class="stats-bar" id="statsBar">
+        <div class="stat-chip">📊 小米YU7GT预计售价 <span class="stat-num blue">25-35万元</span></div>
+        <div class="stat-chip">💰 华纳兄弟出售金额 <span class="stat-num green">1100亿美元</span></div>
+        <div class="stat-chip">📉 华谊兄弟2024年净亏损 <span class="stat-num red">8.2亿元</span></div>
+        <div class="stat-chip">🐑 放羊工月薪 <span class="stat-num orange">1.6万元</span></div>
+        <div class="stat-chip">🥤 无糖饮料市场规模 <span class="stat-num blue">600亿元</span></div>
+    </div>
+
+    <!-- ===== 国内政治与政策 ===== -->
+    <div class="card" data-cat="domestic domestic-politics" data-keywords="航天日 航天科技">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🇨🇳</span>
+                <span class="card-title">国内政治与政策</span>
+                <span class="card-badge badge-politics">1条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 第11个中国航天日</div>
+                <div class="news-desc">庆祝<span class="kw kw-blue">第11个中国航天日</span>，展示中国航天工程最新成就，包括<span class="kw kw-blue">嫦娥五号</span>月球采样返回、<span class="kw kw-blue">天问一号</span>火星探测等里程碑任务。</div>
+                <ul class="news-list">
+                    <li>中国航天日设立于<span class="kw kw-purple">2016年</span>，旨在纪念<span class="kw kw-blue">1970年4月24日</span>长征一号火箭成功发射东方红一号卫星</li>
+                    <li>2024年航天日主题为<span class="kw kw-blue">‘极目楚天，共襄星汉’</span>，主会场设在湖北武汉</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国内经济与市场 ===== -->
+    <div class="card" data-cat="domestic domestic-economy" data-keywords="黄金 消费 就业">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">📈</span>
+                <span class="card-title">国内经济与市场</span>
+                <span class="card-badge badge-economy">2条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 女子穿睡衣买12万黄金首饰店主报警</div>
+                <div class="news-desc">一名女子穿着睡衣前往金店购买<span class="kw kw-blue">12万元</span>黄金首饰，店主因担心其遭遇诈骗或异常消费而报警。事件引发对黄金消费异常行为的关注。</div>
+                <ul class="news-list">
+                    <li>购买金额<span class="kw kw-blue">12万元</span>，远超普通消费者日常消费水平</li>
+                    <li>店主报警行为体现反诈骗意识，类似案例中<span class="kw kw-purple">2023年</span>全国反诈中心拦截异常黄金购买超<span class="kw kw-blue">5000起</span></li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 月薪1.6万招人放羊包吃住有WiFi</div>
+                <div class="news-desc">内蒙古一牧场主开出<span class="kw kw-blue">月薪1.6万元</span>招聘放羊工，负责放养<span class="kw kw-blue">3000只</span>羊，提供食宿及WiFi。老板回应称工作辛苦，需有经验者。</div>
+                <ul class="news-list">
+                    <li>月薪<span class="kw kw-blue">1.6万元</span>，远高于当地农牧业平均工资水平（约<span class="kw kw-blue">4000-6000元</span>）</li>
+                    <li>放羊数量<span class="kw kw-blue">3000只</span>，要求具备牧羊经验，工作强度大</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国内科技与互联网 ===== -->
+    <div class="card" data-cat="domestic domestic-tech" data-keywords="小米 华为 汽车 AI">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">💻</span>
+                <span class="card-title">国内科技与互联网</span>
+                <span class="card-badge badge-tech">4条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">智能汽车发布</div>
+            <div class="news-item">
+                <div class="news-title">1. 雷军官宣小米YU7GT5月底发布</div>
+                <div class="news-desc">小米创始人雷军宣布，小米汽车第二款车型<span class="kw kw-blue">小米YU7GT</span>将于<span class="kw kw-blue">5月底</span>正式发布。该车定位高性能电动轿跑，预计售价<span class="kw kw-blue">25-35万元</span>。</div>
+                <ul class="news-list">
+                    <li>发布时间<span class="kw kw-blue">5月底</span>，距首款车型SU7上市约<span class="kw kw-blue">13个月</span></li>
+                    <li>预计售价区间<span class="kw kw-blue">25-35万元</span>，对标特斯拉Model 3 Performance</li>
+                    <li>小米汽车<span class="kw kw-purple">2024年</span>交付量已突破<span class="kw kw-blue">10万辆</span>，YU7GT将助力冲击<span class="kw kw-blue">20万辆</span>年目标</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 华为乾崑旗舰境奕境X9全球发布</div>
+                <div class="news-desc">华为发布乾崑品牌旗舰车型<span class="kw kw-blue">境奕境X9</span>，搭载华为全栈智能汽车解决方案，包括<span class="kw kw-blue">ADS 3.0</span>智驾系统和<span class="kw kw-blue">鸿蒙座舱</span>。</div>
+                <ul class="news-list">
+                    <li>搭载<span class="kw kw-blue">ADS 3.0</span>智驾系统，支持城市NOA和高速NOA</li>
+                    <li>鸿蒙座舱实现手机、手表、平板无缝流转</li>
+                    <li>华为乾崑品牌<span class="kw kw-purple">2024年</span>合作车型销量超<span class="kw kw-blue">50万辆</span></li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 尚界汽车法务部上线</div>
+                <div class="news-desc">尚界汽车宣布法务部正式上线，负责处理知识产权纠纷、用户投诉及合规事务。此举显示车企对法律风险的重视。</div>
+                <ul class="news-list">
+                    <li>法务部将重点处理<span class="kw kw-blue">专利侵权</span>和<span class="kw kw-orange">商标争议</span></li>
+                    <li>尚界汽车<span class="kw kw-purple">2024年</span>销量为<span class="kw kw-blue">8.7万辆</span>，同比增长<span class="kw kw-blue">120%</span></li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">无糖饮料争议</div>
+            <div class="news-item">
+                <div class="news-title">4. 爱喝无糖饮料的天塌了</div>
+                <div class="news-desc">社交媒体热议无糖饮料健康风险，有研究指出部分代糖（如<span class="kw kw-blue">赤藓糖醇</span>）可能增加心血管疾病风险。消费者对无糖饮料信任度下降。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-purple">2023年</span>《自然·医学》研究显示，赤藓糖醇与血栓风险升高<span class="kw kw-blue">80%</span>相关</li>
+                    <li>无糖饮料市场规模<span class="kw kw-purple">2024年</span>达<span class="kw kw-blue">600亿元</span>，增速放缓至<span class="kw kw-blue">15%</span></li>
+                    <li>消费者转向天然甜味剂（如<span class="kw kw-blue">甜菊糖苷</span>）或减少饮料消费</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国内产业与民生 ===== -->
+    <div class="card" data-cat="domestic domestic-industry" data-keywords="装修 健康 娱乐">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🏠</span>
+                <span class="card-title">国内产业与民生</span>
+                <span class="card-badge badge-economy">5条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">生活与健康</div>
+            <div class="news-item">
+                <div class="news-title">1. 建议装修一定要去家务化</div>
+                <div class="news-desc">装修博主建议采用<span class="kw kw-blue">去家务化</span>设计，如减少开放式柜子、使用防污材料、安装中央吸尘系统等，以降低日常清洁负担。</div>
+                <ul class="news-list">
+                    <li>去家务化设计可减少<span class="kw kw-blue">50%</span>以上日常清洁时间</li>
+                    <li>热门方案包括<span class="kw kw-blue">无主灯设计</span>、<span class="kw kw-blue">台下盆</span>、<span class="kw kw-blue">墙排马桶</span></li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 26岁女子穿袜子睡觉睡出千层甲</div>
+                <div class="news-desc">一名<span class="kw kw-purple">26岁</span>女子因长期穿袜子睡觉，导致脚部皮肤角质层增厚，形成<span class="kw kw-blue">‘千层甲’</span>现象。医生建议保持脚部通风干燥。</div>
+                <ul class="news-list">
+                    <li>长期穿袜睡觉导致汗液无法蒸发，角质层增厚<span class="kw kw-blue">2-3倍</span></li>
+                    <li>类似病例在<span class="kw kw-purple">2023年</span>皮肤科门诊中占比约<span class="kw kw-blue">5%</span></li>
+                </ul>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin:12px 0 8px;color:var(--text-primary);border-left:3px solid var(--accent-blue);padding-left:8px;">娱乐与争议</div>
+            <div class="news-item">
+                <div class="news-title">3. 华谊兄弟为何衰落</div>
+                <div class="news-desc">华谊兄弟从中国影视巨头沦为亏损企业，<span class="kw kw-purple">2024年</span>营收仅<span class="kw kw-blue">3.5亿元</span>，净亏损<span class="kw kw-blue">8.2亿元</span>。原因包括对赌失败、明星出走、行业寒冬。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-purple">2024年</span>营收<span class="kw kw-blue">3.5亿元</span>，较巅峰期<span class="kw kw-purple">2015年</span>的<span class="kw kw-blue">38.7亿元</span>下降<span class="kw kw-blue">91%</span></li>
+                    <li>累计亏损超<span class="kw kw-blue">60亿元</span>，市值从<span class="kw kw-blue">800亿元</span>跌至<span class="kw kw-blue">30亿元</span></li>
+                    <li>核心艺人如<span class="kw kw-blue">范冰冰</span>、<span class="kw kw-blue">冯小刚</span>等相继离开</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 侯明昊演唱会舞美被指抄袭檀健次</div>
+                <div class="news-desc">侯明昊演唱会舞美设计被指抄袭檀健次演唱会，包括<span class="kw kw-blue">LED屏幕布局</span>、<span class="kw kw-blue">灯光设计</span>等元素高度相似。引发粉丝争议。</div>
+                <ul class="news-list">
+                    <li>抄袭指控涉及<span class="kw kw-blue">3处</span>舞美设计元素</li>
+                    <li>侯明昊团队暂未回应，檀健次粉丝要求道歉</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">5. 官方发布华晨宇演唱会补偿申请说明</div>
+                <div class="news-desc">华晨宇演唱会主办方发布补偿申请说明，针对因技术故障导致演出中断的观众提供<span class="kw kw-blue">全额退票</span>或<span class="kw kw-green">免费升级</span>服务。</div>
+                <ul class="news-list">
+                    <li>补偿方案包括<span class="kw kw-blue">全额退票</span>或<span class="kw kw-green">免费升级</span>至下一场VIP座位</li>
+                    <li>申请截止日期为<span class="kw kw-blue">5月10日</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国际政治与外交 ===== -->
+    <div class="card" data-cat="intl intl-politics" data-keywords="娱乐 文化">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🌍</span>
+                <span class="card-title">国际政治与外交</span>
+                <span class="card-badge badge-red">1条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 演员回应脱掉和服才向观众鞠躬致谢</div>
+                <div class="news-desc">一名演员在演出后因穿着和服，被要求脱掉和服后才向观众鞠躬致谢，引发文化尊重争议。演员回应称理解观众感受。</div>
+                <ul class="news-list">
+                    <li>事件发生在<span class="kw kw-blue">日本</span>演出中，涉及中日文化差异</li>
+                    <li>演员最终脱掉和服鞠躬，观众报以掌声</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国际经济与市场 ===== -->
+    <div class="card" data-cat="intl intl-markets" data-keywords="并购 娱乐">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">💵</span>
+                <span class="card-title">国际经济与市场</span>
+                <span class="card-badge badge-markets">1条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 华纳兄弟1100亿美元卖给派拉蒙</div>
+                <div class="news-desc">华纳兄弟以<span class="kw kw-blue">1100亿美元</span>价格出售给派拉蒙全球，合并后成为全球最大媒体集团之一，控制<span class="kw kw-blue">HBO</span>、<span class="kw kw-blue">CNN</span>、<span class="kw kw-blue">派拉蒙影业</span>等资产。</div>
+                <ul class="news-list">
+                    <li>交易金额<span class="kw kw-blue">1100亿美元</span>，为<span class="kw kw-purple">2024年</span>最大媒体并购案</li>
+                    <li>合并后集团年营收超<span class="kw kw-blue">600亿美元</span>，用户覆盖<span class="kw kw-purple">10亿</span></li>
+                    <li>交易需通过反垄断审查，预计<span class="kw kw-purple">2025年</span>完成</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 国际科技 ===== -->
+    <div class="card" data-cat="intl intl-tech" data-keywords="AI 科技">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🤖</span>
+                <span class="card-title">国际科技</span>
+                <span class="card-badge badge-purple">1条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 金智秀戛纳获奖感言</div>
+                <div class="news-desc">韩国艺人金智秀在戛纳电影节获奖，感言中感谢粉丝支持，并透露将参与<span class="kw kw-blue">AI</span>相关电影项目。</div>
+                <ul class="news-list">
+                    <li>获奖类别为<span class="kw kw-blue">最佳新人演员</span></li>
+                    <li>AI电影项目预计<span class="kw kw-purple">2026年</span>上映</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 深度分析与前瞻 ===== -->
+    <div class="card" data-cat="analysis" data-keywords="娱乐 文化 趋势">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🔍</span>
+                <span class="card-title">深度分析与前瞻</span>
+                <span class="card-badge badge-analysis">2条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 马頔李纯快餐时代的老派爱情</div>
+                <div class="news-desc">歌手马頔与演员李纯公开恋情，被网友称为‘老派爱情’，在快餐式恋爱盛行的时代，两人低调稳定的关系引发对爱情本质的讨论。</div>
+                <ul class="news-list">
+                    <li>两人恋情持续<span class="kw kw-purple">2年</span>以上，未公开炒作</li>
+                    <li>网友评论称‘老派爱情’代表<span class="kw kw-blue">慢节奏</span>、<span class="kw kw-blue">真诚</span>的恋爱观</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 孙杨张豆豆因行李箱打膜不愉快</div>
+                <div class="news-desc">游泳运动员孙杨与妻子张豆豆因行李箱打膜问题发生争执，孙杨坚持打膜保护行李箱，张豆豆认为过度保护。事件反映夫妻生活习惯差异。</div>
+                <ul class="news-list">
+                    <li>孙杨作为运动员有<span class="kw kw-blue">保护装备</span>的习惯，行李箱价值<span class="kw kw-purple">5000元</span></li>
+                    <li>张豆豆认为打膜<span class="kw kw-blue">不环保</span>且<span class="kw kw-blue">多余</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 关注清单 ===== -->
+    <div class="card" data-cat="analysis domestic-economy intl" data-keywords="关注 清单 预告 财报 事件">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">📌</span>
+                <span class="card-title">本周关注清单</span>
+                <span class="card-badge badge-analysis">3项</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="watchlist">
+                <div class="watch-item">
+                    <strong style="color:var(--accent-red);">小米YU7GT发布</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">5月底</span>
+                </div>
+                <div class="watch-item">
+                    <strong style="color:var(--accent-orange);">华晨宇演唱会补偿申请截止</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">5月10日</span>
+                </div>
+                <div class="watch-item">
+                    <strong style="color:var(--accent-red);">华纳兄弟-派拉蒙并购完成</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">2025年</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>📄 基于2026-04-24各主要媒体报道 · ⚡ 由小艾子整理</p>
+        <p style="margin-top:4px;">双击HTML文件即可打开 · 支持电脑和手机 📱</p>
+        <p style="margin-top:4px;color:var(--text-muted);">💡 试试：搜索关键词或点击上方标签筛选分类</p>
+    </div>
+</div>
+
+<script>
+    // 标签切换
+    function switchTab(el) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        const cat = el.dataset.cat;
+        let visible = 0;
+        document.querySelectorAll('.card').forEach(card => {
+            const cats = card.dataset.cat || '';
+            const match = cat === 'all' || cats.includes(cat);
+            card.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        document.querySelectorAll('.no-results').forEach(n => n.remove());
+        if (visible === 0) {
+            document.querySelector('.main').insertAdjacentHTML('beforeend',
+                '<div class="no-results">没有找到匹配的新闻</div>');
+        }
+    }
+
+    // 卡片折叠
+    function toggleCard(header) {
+        header.closest('.card').classList.toggle('collapsed');
+    }
+
+    // 搜索过滤（带高亮）
+    function filterCards() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        if (query) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tab[data-cat="all"]').classList.add('active');
+        }
+        let visible = 0;
+        document.querySelectorAll('.card').forEach(card => {
+            const keywords = (card.dataset.keywords || '') + ' ' + card.textContent;
+            const match = !query || keywords.toLowerCase().includes(query);
+            card.style.display = match ? '' : 'none';
+            if (match) {
+                visible++;
+                card.classList.remove('collapsed');
+                if (query) {
+                    card.querySelectorAll('.news-title, .news-desc').forEach(el => {
+                        const original = el.dataset.original || el.innerHTML;
+                        el.dataset.original = original;
+                        const regex = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                        el.innerHTML = original.replace(regex, '<mark style="background:rgba(88,166,255,0.3);color:inherit;padding:0 2px;border-radius:2px;">$1</mark>');
+                    });
+                } else {
+                    card.querySelectorAll('.news-title, .news-desc').forEach(el => {
+                        if (el.dataset.original) el.innerHTML = el.dataset.original;
+                    });
+                }
+            }
+        });
+        document.querySelectorAll('.no-results').forEach(n => n.remove());
+        if (visible === 0) {
+            document.querySelector('.main').insertAdjacentHTML('beforeend',
+                '<div class="no-results">没有找到包含"' + query + '"的新闻</div>');
+        }
+    }
+
+    // 深色/浅色模式
+    let isDark = true;
+    function toggleTheme() {
+        isDark = !isDark;
+        document.body.classList.toggle('light', !isDark);
+        document.getElementById('themeBtn').textContent = isDark ? '🌙' : '✨';
+    }
+
+    // 检查系统偏好
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        isDark = false;
+        document.body.classList.add('light');
+        document.getElementById('themeBtn').textContent = '✨';
+    }
+</script>
+
+</body>
+</html>

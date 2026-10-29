@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-04-19 新闻总结</title>
+    <style>
+        /* ========== 全局变量 ========== */
+        :root {
+            --bg-primary: #0f0c29;
+            --bg-secondary: #161b33;
+            --bg-card: rgba(48, 43, 99, 0.45);
+            --bg-hover: rgba(255,255,255,0.1);
+            --text-primary: #e6edf3;
+            --text-secondary: #b0b8c8;
+            --text-muted: #6e7a8a;
+            --border: rgba(255,255,255,0.12);
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-orange: #d29922;
+            --accent-purple: #bc8cff;
+            --accent-pink: #f778ba;
+            --accent-cyan: #39d2c0;
+            --shadow: 0 2px 16px rgba(0,0,0,0.35);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.75;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* ========== 浅色模式 ========== */
+        body.light {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: rgba(255,255,255,0.12);
+            --bg-hover: rgba(255,255,255,0.18);
+            --text-primary: #f0f0f0;
+            --text-secondary: #c8c8d4;
+            --text-muted: #8888a0;
+            --border: rgba(255,255,255,0.15);
+            --shadow: 0 2px 16px rgba(0,0,0,0.2);
+        }
+        body.light .topbar { background: rgba(22, 33, 62, 0.9); }
+        body.light .tabs { background: rgba(22, 33, 62, 0.85); }
+
+        /* ========== 顶部导航栏 ========== */
+        .topbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(15, 12, 41, 0.85);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .topbar-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .topbar-actions { display: flex; gap: 8px; align-items: center; }
+        .topbar-btn {
+            padding: 6px 12px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-primary); cursor: pointer; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+        }
+        .topbar-btn:hover { background: var(--bg-hover); }
+
+        /* ========== 搜索栏 ========== */
+        .search-wrap { position: relative; max-width: 400px; }
+        .search-input {
+            width: 100%; padding: 8px 14px 8px 36px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-primary); font-size: 0.9rem; outline: none; transition: border 0.2s;
+        }
+        .search-input:focus { border-color: var(--accent-blue); }
+        .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; }
+
+        /* ========== 标签栏 ========== */
+        .tabs {
+            display: flex; gap: 4px; padding: 12px 20px;
+            background: rgba(22, 27, 51, 0.8);
+            border-bottom: 1px solid var(--border); overflow-x: auto;
+        }
+        .tab {
+            padding: 7px 16px; border-radius: 20px; font-size: 0.85rem;
+            cursor: pointer; white-space: nowrap; transition: all 0.2s;
+            color: var(--text-secondary); border: 1px solid transparent; user-select: none;
+        }
+        .tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+        .tab.active { color: #fff; }
+        .tab.active[data-cat="all"] { background: var(--accent-blue); }
+        .tab.active[data-cat="domestic-economy"] { background: var(--accent-green); }
+        .tab.active[data-cat="domestic-tech"] { background: var(--accent-cyan); }
+        .tab.active[data-cat="domestic-politics"] { background: var(--accent-orange); }
+        .tab.active[data-cat="intl-politics"] { background: var(--accent-red); }
+        .tab.active[data-cat="intl-markets"] { background: var(--accent-pink); }
+        .tab.active[data-cat="intl-tech"] { background: var(--accent-purple); }
+        .tab.active[data-cat="analysis"] { background: var(--accent-blue); }
+
+        /* ========== 主内容区 ========== */
+        .main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+        /* ========== 卡片 ========== */
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+            box-shadow: var(--shadow); transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-1px); }
+        .card-header {
+            padding: 16px 20px; display: flex; align-items: center;
+            justify-content: space-between; cursor: pointer; user-select: none;
+        }
+        .card-header:hover { background: var(--bg-hover); }
+        .card-header-left { display: flex; align-items: center; gap: 10px; }
+        .card-emoji { font-size: 1.3rem; }
+        .card-title { font-size: 1rem; font-weight: 600; }
+        .card-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+        .badge-economy { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+        .badge-tech { background: rgba(57,210,192,0.15); color: var(--accent-cyan); }
+        .badge-politics { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+        .badge-markets { background: rgba(247,120,186,0.15); color: var(--accent-pink); }
+        .badge-analysis { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+        .badge-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+        .badge-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+        .card-toggle { color: var(--text-muted); font-size: 0.8rem; transition: transform 0.3s; }
+        .card.collapsed .card-toggle { transform: rotate(-90deg); }
+        .card.collapsed .card-body { display: none; }
+        .card-body { padding: 0 20px 20px; }
+
+        /* ========== 卡片内部元素 ========== */
+        .news-item { margin-bottom: 16px; }
+        .news-item:last-child { margin-bottom: 0; }
+        .news-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; color: var(--text-primary); }
+        .news-desc { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 6px; }
+        .news-list { padding-left: 18px; }
+        .news-list li { font-size: 0.88rem; color: var(--text-secondary); margin: 3px 0; }
+        .kw { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 0.82em; font-weight: 600; }
+        .kw-green { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+        .kw-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+        .kw-blue { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+        .kw-orange { background: rgba(210,153,34,0.15); color: var(--accent-orange); }
+        .kw-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); }
+        .info-row { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; font-size: 0.88rem; color: var(--text-secondary); }
+        .info-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 8px; }
+
+        /* ========== 表格 ========== */
+        .mini-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.85rem; }
+        .mini-table th { text-align: left; padding: 7px 10px; background: var(--bg-hover); border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.8rem; color: var(--text-secondary); }
+        .mini-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+        .mini-table tr:last-child td { border-bottom: none; }
+
+        /* ========== 迷你图表 ========== */
+        .mini-chart { display: flex; align-items: flex-end; gap: 10px; height: 90px; margin: 10px 0; padding: 12px; background: var(--bg-hover); border-radius: 8px; }
+        .mini-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .mini-bar-val { font-size: 0.7rem; font-weight: 600; }
+        .mini-bar { width: 100%; max-width: 44px; border-radius: 4px 4px 0 0; transition: height 0.8s ease; }
+        .mini-bar-label { font-size: 0.65rem; color: var(--text-muted); text-align: center; }
+
+        /* ========== 关注清单 ========== */
+        .watchlist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .watch-item { padding: 10px 12px; background: var(--bg-hover); border-radius: 8px; font-size: 0.85rem; }
+        .watch-item strong { color: var(--text-primary); display: block; margin-bottom: 2px; font-size: 0.8rem; }
+
+        /* ========== 统计栏 ========== */
+        .stats-bar { display: flex; gap: 12px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+        .stat-chip { padding: 8px 16px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.82rem; white-space: nowrap; }
+        .stat-num { font-weight: 700; font-size: 1.1rem; }
+        .stat-num.green { color: var(--accent-green); }
+        .stat-num.red { color: var(--accent-red); }
+        .stat-num.blue { color: var(--accent-blue); }
+        .stat-num.orange { color: var(--accent-orange); }
+
+        /* ========== 搜索无结果 ========== */
+        .no-results { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 1rem; }
+
+        /* ========== 页脚 ========== */
+        .footer { text-align: center; padding: 24px 0; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid var(--border); margin-top: 20px; }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 600px) {
+            .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+            .search-wrap { max-width: 100%; order: 3; width: 100%; }
+            .tabs { padding: 10px 12px; }
+            .tab { padding: 6px 12px; font-size: 0.8rem; }
+            .main { padding: 12px 10px; }
+            .card-header { padding: 12px 14px; }
+            .card-body { padding: 0 14px 14px; }
+            .watchlist { grid-template-columns: 1fr; }
+            .stats-bar { gap: 8px; }
+            .stat-chip { padding: 6px 12px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<div class="topbar">
+    <div class="topbar-title">📰 新闻日报</div>
+    <div class="topbar-actions">
+        <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="search-input" type="text" placeholder="搜索新闻关键词..." id="searchInput" oninput="filterCards()">
+        </div>
+        <button class="topbar-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    </div>
+</div>
+
+<!-- ===== 标签栏 ===== -->
+<div class="tabs" id="tabs">
+    <div class="tab active" data-cat="all" onclick="switchTab(this)">📋 全部</div>
+    <div class="tab" data-cat="domestic" onclick="switchTab(this)">🇨🇳 国内</div>
+    <div class="tab" data-cat="domestic-economy" onclick="switchTab(this)">📈 经济</div>
+    <div class="tab" data-cat="domestic-tech" onclick="switchTab(this)">🔬 科技</div>
+    <div class="tab" data-cat="domestic-politics" onclick="switchTab(this)">🏛️ 政治</div>
+    <div class="tab" data-cat="intl" onclick="switchTab(this)">🌍 国际</div>
+    <div class="tab" data-cat="intl-politics" onclick="switchTab(this)">⚔️ 军事</div>
+    <div class="tab" data-cat="intl-markets" onclick="switchTab(this)">💹 市场</div>
+    <div class="tab" data-cat="analysis" onclick="switchTab(this)">🔍 深度分析</div>
+</div>
+
+<!-- ===== 主内容区 ===== -->
+<div class="main">
+
+    <!-- 今日概览统计 -->
+    <div class="stats-bar" id="statsBar">
+        <div class="stat-chip">📊 纳指 <span class="stat-num green">13连阳</span></div>
+        <div class="stat-chip">🛢️ WTI原油 <span class="stat-num red">-11.5%</span></div>
+        <div class="stat-chip">🥇 黄金 <span class="stat-num orange">$4867</span></div>
+        <div class="stat-chip">🤖 Claude <span class="stat-num blue">Opus 4.7</span></div>
+        <div class="stat-chip">🚗 特斯拉 <span class="stat-num green">AI5流片</span></div>
+    </div>
+
+    <!-- ====== 国际·政治与军事 ====== -->
+    <div class="card" data-cat="intl intl-politics" data-keywords="伊朗 霍尔木兹 特朗普 中东 停火 黎巴嫩 以色列 日本 台海">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">⚔️</span>
+                <span class="card-title">国际 · 政治与军事</span>
+                <span class="card-badge badge-red">5条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 霍尔木兹海峡开放又生变数，美伊谈判一波三折</div>
+                <div class="news-desc">中东局势如过山车——刚看到曙光，又被乌云遮住。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-green">积极信号</span>：黎以达成停火协议后，伊朗外长宣布对所有商船开放霍尔木兹海峡；特朗普发文感谢并表示有望一两天内达成协议</li>
+                    <li><span class="kw kw-red">局势反复</span>：4月18日凌晨，伊朗议会议长卡利巴夫称特朗普1小时内发布的7项声明"均不属实"，警告若美继续封锁伊朗港口，海峡将无法继续开放</li>
+                    <li>特朗普强调正式达成协议前不会解除对伊朗的海上封锁</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 日本自卫队舰艇擅闯台湾海峡，中方强烈抗议</div>
+                <div class="news-desc">日本选在《马关条约》签订日再闯台海，时机耐人寻味。</div>
+                <ul class="news-list">
+                    <li>外交部发言人郭嘉昆明确表示：日方派舰艇进入台湾海峡是"耀武扬威、蓄意挑衅"</li>
+                    <li>中国军队已依法依规处置，中方已向日方提出强烈抗议</li>
+                    <li>日本首相高市早苗此前发表涉台错误言论已严重冲击中日关系，此次是错上加错</li>
+                    <li>此前中国驻日使馆接连遭到恐怖威胁，日方处理不力，矛盾进一步激化</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 黎巴嫩与以色列达成停火协议</div>
+                <div class="news-desc">特朗普宣布黎以停火，中东紧张局势暂时缓解。</div>
+                <ul class="news-list">
+                    <li>当地 时间4月16日，美国总统特朗普宣布黎巴嫩与以色列达成停火</li>
+                    <li>停火协议成为霍尔木兹海峡开放和油价暴跌的直接导火索</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 习近平致电祝贺盖莱当选连任吉布提总统</div>
+                <div class="news-desc">国家主席习近平致电祝贺，体现中吉关系持续深化。</div>
+            </div>
+            <div class="news-item">
+                <div class="news-title">5. 八部门联合部署打击涉税违法犯罪</div>
+                <div class="news-desc">税务总局、公安部等八部门召开联合会议，部署新一轮涉税违法犯罪打击行动。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 国际·金融市场 ====== -->
+    <div class="card" data-cat="intl intl-markets" data-keywords="美股 纳指 标普 道琼斯 原油 黄金 比特币 算力涨价">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">💹</span>
+                <span class="card-title">国际 · 金融市场</span>
+                <span class="card-badge badge-markets">4条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. 纳指狂揽13连阳，标普首破7100点，创1992年来最长连涨</div>
+                <div class="news-desc">中东缓和点燃风险偏好，美股创去年4月以来最大单周涨幅。</div>
+                <table class="mini-table">
+                    <tr><th>指数</th><th>收盘价</th><th>涨幅</th></tr>
+                    <tr><td>道琼斯</td><td>49,447.43</td><td style="color:var(--accent-green)">+1.79%</td></tr>
+                    <tr><td>标普500</td><td>7,126.06 <span class="kw kw-green">历史新高</span></td><td style="color:var(--accent-green)">+1%+</td></tr>
+                    <tr><td>纳斯达克</td><td>24,468.48 <span class="kw kw-blue">13连阳</span></td><td style="color:var(--accent-green)">+1.52%</td></tr>
+                    <tr><td>罗素2000</td><td>历史新高</td><td style="color:var(--accent-green)">+2.11%</td></tr>
+                </table>
+                <div style="margin-top:8px;font-size:0.85rem;color:var(--text-secondary)">📊 本周涨幅：纳指 +6.84%，标普 +4.54%，道指 +3.19%。标普本月涨9%，为2020年以来最强单月。</div>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 原油断崖暴跌，黄金逆势创新高</div>
+                <div class="news-desc">油价崩了，黄金还在飞——资金在避险与冒险之间疯狂横跳。</div>
+                <table class="mini-table">
+                    <tr><th>品种</th><th>价格</th><th>变动</th></tr>
+                    <tr><td>WTI原油</td><td>$83.85/桶</td><td style="color:var(--accent-red)">-11.45%</td></tr>
+                    <tr><td>布伦特原油</td><td>$90.38/桶</td><td style="color:var(--accent-red)">-9.07%</td></tr>
+                    <tr><td>COMEX黄金</td><td>$4,867.4/盎司</td><td style="color:var(--accent-green)">+1.23%</td></tr>
+                    <tr><td>COMEX白银</td><td>$81.31/盎司</td><td style="color:var(--accent-green)">+3.30%</td></tr>
+                    <tr><td>比特币</td><td>$77,000+</td><td style="color:var(--accent-green)">上涨</td></tr>
+                </table>
+                <ul class="news-list">
+                    <li>现货黄金盘中触及 <span class="kw kw-orange">$4,890 历史新高</span></li>
+                    <li>能源板块惨烈：西方石油 -5%，英国石油 -6%，陶氏化学 -10%+</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 各板块冰火两重天</div>
+                <div class="news-desc">
+                    <span class="kw kw-green">大涨</span>：科技股（特斯拉+3%，苹果+2%）、芯片股（费半+2.43%历史新高）、航空邮轮（美联航+7%）、中概股（金龙+0.53%）<br>
+                    <span class="kw kw-red">暴跌</span>：能源股、石油化工（原油崩跌的连锁反应）
+                </div>
+                <div class="mini-chart">
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-green)">+7%</div>
+                        <div class="mini-bar" style="height:70%;background:var(--accent-green)"></div>
+                        <div class="mini-bar-label">航空</div>
+                    </div>
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-green)">+2.4%</div>
+                        <div class="mini-bar" style="height:24%;background:var(--accent-cyan)"></div>
+                        <div class="mini-bar-label">芯片</div>
+                    </div>
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-green)">+1.5%</div>
+                        <div class="mini-bar" style="height:15%;background:var(--accent-blue)"></div>
+                        <div class="mini-bar-label">科技</div>
+                    </div>
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-red)">-3%</div>
+                        <div class="mini-bar" style="height:30%;background:var(--accent-red)"></div>
+                        <div class="mini-bar-label">能源</div>
+                    </div>
+                    <div class="mini-bar-group">
+                        <div class="mini-bar-val" style="color:var(--accent-red)">-10%</div>
+                        <div class="mini-bar" style="height:100%;background:var(--accent-red)"></div>
+                        <div class="mini-bar-label">石化</div>
+                    </div>
+                </div>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 国内算力价格全面上调，"廉价算力时代"终结</div>
+                <div class="news-desc">4月18日起，阿里云、百度智能云算力与高性能存储价格全面上调，涨幅 <span class="kw kw-orange">5%–34%</span>。</div>
+                <ul class="news-list">
+                    <li>AI需求爆发式增长 + 底层硬件成本上升是主因</li>
+                    <li>高盛指出：液冷、光网络、推理算力是下一阶段核心投资方向</li>
+                    <li>将倒逼架构优化与国产替代加速</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 科技·AI大模型与芯片 ====== -->
+    <div class="card" data-cat="domestic domestic-tech intl-tech analysis" data-keywords="Claude Opus 4.7 DeepSeek 特斯拉 AI5 英伟达 量子 GPT-6 具身智能">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🤖</span>
+                <span class="card-title">科技 · AI大模型与芯片</span>
+                <span class="card-badge badge-tech">6条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. Claude Opus 4.7 正式上线，综合性能超越 GPT-5.4</div>
+                <div class="news-desc">Anthropic 这一版终于把"工程能力"作为主攻方向。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-blue">工程强化</span>：聚焦复杂软件工程与自我验证能力，支持长周期任务执行与代码审查</li>
+                    <li><span class="kw kw-purple">视觉升级</span>：支持最高2576像素高清图像理解，适配金融文档分析、工程图纸推理</li>
+                    <li><span class="kw kw-green">算力扩展</span>：新增"xhigh"高努力等级模式</li>
+                    <li>已全面上线 Amazon Bedrock、Google Cloud、Microsoft Foundry</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. DeepSeek 宣告首轮外部融资，目标估值超100亿美元</div>
+                <div class="news-desc">从"学术实验室"到"商业化全球竞争"的转折点。</div>
+                <table class="mini-table">
+                    <tr><th>项目</th><th>数值</th></tr>
+                    <tr><td>融资规模</td><td><span class="kw kw-green">≥3亿美元</span></td></tr>
+                    <tr><td>目标估值</td><td>≥100亿美元（约682亿人民币）</td></tr>
+                    <tr><td>资金用途</td><td>模型扩展、人才引进、全球市场扩张</td></tr>
+                </table>
+                <div style="margin-top:6px;font-size:0.85rem;color:var(--text-secondary)">此前多次拒绝头部风投与科技巨头投资，DeepSeek V4 API定价仅为GPT旗舰的1/10。</div>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 特斯拉 AI5 芯片完成流片，性能较AI4提升40倍</div>
+                <div class="news-desc">特斯拉自研芯片直接对标英伟达 Hopper + Blackwell。</div>
+                <ul class="news-list">
+                    <li>性能较上一代AI4提升高达 <span class="kw kw-purple">40倍</span></li>
+                    <li>预计2027年量产，由三星或台积电在美国本土代工</li>
+                    <li>在成本与功耗方面实现大幅优化</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 英伟达发布 Ising：全球首个开源量子AI模型</div>
+                <div class="news-desc">量子计算 + AI 的里程碑式产品。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-blue">Ising Calibration</span>（视觉语言模型）：量子处理器自动校准，时间从数天缩短到数小时</li>
+                    <li><span class="kw kw-blue">Ising Decoding</span>（3D卷积网络）：量子纠错实时解码，速度提升2.5倍、准确率提升3倍</li>
+                    <li>全球20+顶尖机构已接入（IonQ、哈佛、劳伦斯伯克利等）</li>
+                    <li>预测2030年量子计算市场规模突破 <span class="kw kw-orange">110亿美元</span></li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">5. GPT-6（Spud）放量：200万Token上下文 + 统一多模态</div>
+                <div class="news-desc">OpenAI 持续迭代，GPT-6 采用 Symphony 统一多模态架构。</div>
+                <ul class="news-list">
+                    <li>开放200万Token上下文窗口</li>
+                    <li>代码与推理能力较上代提升40%</li>
+                    <li>同期发布 GPT-Rosalind（专注生命科学研发）</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">6. Claude Opus "降智"事件实锤 + 具身智能爆发</div>
+                <div class="news-desc">一边被用户吐槽变笨，一边资本疯狂涌入机器人赛道。</div>
+                <ul class="news-list">
+                    <li><span class="kw kw-red">降智数据</span>：BridgeBench准确率从83.3%降至68.3%，排名从第2跌至第10</li>
+                    <li>Anthropic回应：调整了"默认推理强度"，重度用户成本最高+2倍</li>
+                    <li><span class="kw kw-green">具身智能</span>：Physical Intelligence 估值冲至110亿美元，获贝索斯、OpenAI参投</li>
+                    <li>智元机器人产线成本已低于人工，成功率99.5%以上</li>
+                    <li>OpenAI Codex 大升级：新增 Computer Use 和 Artifact 功能</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 国内·经济与政策 ====== -->
+    <div class="card" data-cat="domestic domestic-economy" data-keywords="A股 茅台 一季度业绩 央行 外汇 快递 人工智能+教育">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">📈</span>
+                <span class="card-title">国内 · 经济与政策</span>
+                <span class="card-badge badge-economy">4条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. A股近200家公司发布一季报预告，11家净利预增超1000%</div>
+                <div class="news-desc">一季度业绩窗口期来临，AI算力、半导体、新能源板块强势推动深成指和创业板上行。</div>
+                <ul class="news-list">
+                    <li>截至4月18日，162家A股上市公司发布2026年一季度业绩预告</li>
+                    <li>11家公司净利润同比预增上限超1000%</li>
+                    <li>算力硬件、半导体产业链全天强势，存储器方向领涨</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. 贵州茅台披露2025年业绩及分红方案</div>
+                <div class="news-desc">全年营业收入与分红方案同步公布，市场密切关注。</div>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 教育部等五部门联合发布《"人工智能+教育"行动计划》</div>
+                <div class="news-desc">政策层面持续加码AI应用落地，教育领域成为重点方向。</div>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 宏观经济数据速览</div>
+                <div class="news-desc">
+                    <div class="info-row"><span class="info-dot" style="background:var(--accent-green)"></span>3月外汇交易保持活跃，外汇供求更加平衡</div>
+                    <div class="info-row"><span class="info-dot" style="background:var(--accent-blue)"></span>3月中国快递发展指数同比增长2.4%</div>
+                    <div class="info-row"><span class="info-dot" style="background:var(--accent-orange)"></span>2026年全国城市联合招聘春季专场推出多场服务活动</div>
+                    <div class="info-row"><span class="info-dot" style="background:var(--accent-purple)"></span>市场监管总局启动CCC认证改革</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 科技·产业动态 ====== -->
+    <div class="card" data-cat="domestic domestic-tech" data-keywords="存储芯片 Meta 智元机器人 乐鑫 电博会 OpenAI">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🔬</span>
+                <span class="card-title">科技 · 产业动态</span>
+                <span class="card-badge badge-purple">4条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. "存储末日"走红：全球存储芯片短缺，消费电子要涨价</div>
+                <div class="news-desc">AI硬件设施需求激增，存储芯片资源加速向高利润AI领域倾斜。</div>
+                <ul class="news-list">
+                    <li>消费电子产品供应受到挤压，多家厂商释放涨价信号</li>
+                    <li>手机、PC等终端产品可能面临成本上行压力</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. Meta 战略转变：发布闭源模型 Muse Spark</div>
+                <div class="news-desc">一直走开源路线的 Meta，突然发布闭源模型，开放战略出现退潮信号。</div>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 电博会（CITE 2026）：AI浪潮下的国产芯片突围</div>
+                <div class="news-desc">第十四届中国电子信息博览会在深圳举办，国产半导体力量持续展示硬核实力。</div>
+                <ul class="news-list">
+                    <li>河钢集团连续第四年获世界钢铁协会"可持续发展优胜者企业"</li>
+                    <li>半导体、AI、商业航天等领域被重点看好</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">4. 斯坦福2026 AI指数报告：中美差距仅2.7%</div>
+                <div class="news-desc">斯坦福大学HAI发布423页报告，覆盖9大章节，显示中国AI能力正快速追赶美国。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 深度分析 ====== -->
+    <div class="card" data-cat="analysis" data-keywords="AI产业 算力成本 商用落地 中日关系 地缘政治">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">🔍</span>
+                <span class="card-title">深度分析 · 本周核心趋势</span>
+                <span class="card-badge badge-analysis">3条</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="news-item">
+                <div class="news-title">1. AI产业从"技术秀肌肉"转向"真商用、真赚钱"</div>
+                <div class="news-desc">4月18日被视为分水岭——大模型竞争已从参数跑分转向工程落地。</div>
+                <ul class="news-list">
+                    <li>OpenAI Codex 重构为桌面后台代理（操控应用、模拟键鼠），迈向"任务执行时代"</li>
+                    <li>微软发布 MAI-Image-2-Efficient，图像生成效率提升4倍，价格下降41%</li>
+                    <li>开发者核心竞争力转向：<span class="kw kw-blue">工程化能力</span>、<span class="kw kw-green">垂直场景落地</span>、<span class="kw kw-purple">成本与部署优化</span></li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">2. "廉价算力时代"正式终结，国产替代窗口期到来</div>
+                <div class="news-desc">算力涨价倒逼行业洗牌，对国产芯片既是挑战也是机遇。</div>
+                <ul class="news-list">
+                    <li>阿里云、百度云涨价5%–34%，AI需求爆发+硬件成本上行是双引擎</li>
+                    <li>高盛看好液冷、光网络、推理算力三大方向</li>
+                    <li>国内算力自给率提升将成为长期趋势</li>
+                </ul>
+            </div>
+            <div class="news-item">
+                <div class="news-title">3. 地缘风险降温≠风险消失，市场仍需警惕反复</div>
+                <div class="news-desc">美伊谈判的"一小时内反转"提醒我们：地缘政治的剧本永远有彩蛋。</div>
+                <ul class="news-list">
+                    <li>伊朗议长否定特朗普声明，霍尔木兹海峡开放存不确定性</li>
+                    <li>中日关系因台海问题和使馆安全事件持续恶化</li>
+                    <li>黄金创新高+原油暴跌的组合，暗示市场在"避险乐观"与"地缘恐惧"间摇摆</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 关注清单 ====== -->
+    <div class="card" data-cat="analysis" data-keywords="关注 下周 智元机器人 DeepSeek A股">
+        <div class="card-header" onclick="toggleCard(this)">
+            <div class="card-header-left">
+                <span class="card-emoji">👀</span>
+                <span class="card-title">下周关注清单</span>
+                <span class="card-badge badge-blue">4项</span>
+            </div>
+            <span class="card-toggle">▼</span>
+        </div>
+        <div class="card-body">
+            <div class="watchlist">
+                <div class="watch-item">
+                    <strong>🛢️ 美伊谈判走向</strong>
+                    霍尔木兹海峡能否持续开放？油价反弹还是继续下探？
+                </div>
+                <div class="watch-item">
+                    <strong>🇨🇳 中日关系后续</strong>
+                    日方舰艇闯台海后中日关系走向，外交部下一步表态
+                </div>
+                <div class="watch-item">
+                    <strong>📊 A股一季报窗口</strong>
+                    近200家公司业绩预告密集发布，关注AI算力、半导体板块
+                </div>
+                <div class="watch-item">
+                    <strong>🤖 DeepSeek融资落地</strong>
+                    首轮外部融资进展，100亿美元估值能否兑现
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>📄 基于2026年4月18-19日各主要媒体报道 · ⚡ 由小艾子整理</p>
+        <p style="margin-top:4px;">双击HTML文件即可打开 · 支持电脑和手机 📱</p>
+        <p style="margin-top:4px;color:var(--text-muted);">💡 试试：搜索关键词或点击上方标签筛选分类</p>
+    </div>
+</div>
+
+<script>
+    // 标签切换
+    function switchTab(el) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        const cat = el.dataset.cat;
+        let visible = 0;
+        document.querySelectorAll('.card').forEach(card => {
+            const cats = card.dataset.cat || '';
+            const match = cat === 'all' || cats.includes(cat);
+            card.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        document.querySelectorAll('.no-results').forEach(n => n.remove());
+        if (visible === 0) {
+            document.querySelector('.main').insertAdjacentHTML('beforeend',
+                '<div class="no-results">没有找到匹配的新闻</div>');
+        }
+    }
+
+    // 卡片折叠
+    function toggleCard(header) {
+        header.closest('.card').classList.toggle('collapsed');
+    }
+
+    // 搜索过滤（带高亮）
+    function filterCards() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        if (query) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tab[data-cat="all"]').classList.add('active');
+        }
+        let visible = 0;
+        document.querySelectorAll('.card').forEach(card => {
+            const keywords = (card.dataset.keywords || '') + ' ' + card.textContent;
+            const match = !query || keywords.toLowerCase().includes(query);
+            card.style.display = match ? '' : 'none';
+            if (match) {
+                visible++;
+                card.classList.remove('collapsed');
+                if (query) {
+                    card.querySelectorAll('.news-title, .news-desc').forEach(el => {
+                        const original = el.dataset.original || el.innerHTML;
+                        el.dataset.original = original;
+                        const regex = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                        el.innerHTML = original.replace(regex, '<mark style="background:rgba(88,166,255,0.3);color:inherit;padding:0 2px;border-radius:2px;">$1</mark>');
+                    });
+                } else {
+                    card.querySelectorAll('.news-title, .news-desc').forEach(el => {
+                        if (el.dataset.original) el.innerHTML = el.dataset.original;
+                    });
+                }
+            }
+        });
+        document.querySelectorAll('.no-results').forEach(n => n.remove());
+        if (visible === 0) {
+            document.querySelector('.main').insertAdjacentHTML('beforeend',
+                '<div class="no-results">没有找到包含"' + query + '"的新闻</div>');
+        }
+    }
+
+    // 深色/浅色模式
+    let isDark = true;
+    function toggleTheme() {
+        isDark = !isDark;
+        document.body.classList.toggle('light', !isDark);
+        document.getElementById('themeBtn').textContent = isDark ? '🌙' : '✨';
+    }
+
+    // 检查系统偏好
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        isDark = false;
+        document.body.classList.add('light');
+        document.getElementById('themeBtn').textContent = '✨';
+    }
+</script>
+
+</body>
+</html>

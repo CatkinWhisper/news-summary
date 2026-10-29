@@ -1,0 +1,39 @@
+{
+  "// 说明": "修改这个文件即可自定义所有配置，无需改动脚本代码",
+  "// 详细说明": "复制本文件为 news-config.json 并填入你的真实配置",
+
+  "output": {
+    "htmlDir": "./2026",
+    "dataDir": "./data",
+    "// htmlDir 说明": "HTML 输出目录（相对仓库根目录，按 年/月 存放）",
+    "// dataDir 说明": "新闻数据 JSON 输出目录（相对仓库根目录，按 年/月 存放）"
+  },
+
+  "ai": {
+    "apiKey": "",
+    "apiBase": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "// apiKey 说明": "在此填入你的 API Key，或通过环境变量 DEEPSEEK_API_KEY 设置（也支持 OpenAI 兼容格式：豆包、通义、Kimi 等）",
+    "// model 示例": "deepseek-chat / gpt-4o-mini / qwen-plus / glm-4-flash"
+  },
+
+  "news": {
+    "platforms": ["baidu", "zhihu", "douyin"],
+    "limitPerPlatform": 30,
+    "// platforms 说明": "可选：baidu, zhihu, douyin, bilibili, 36kr, weibo 等（toutiao 已失效，勿用）",
+    "// limitPerPlatform": "每个平台最多抓取多少条新闻"
+  },
+
+  "email": {
+    "enabled": true,
+    "recipient": "",
+    "// 发送邮箱": "需要设置环境变量 QQ_EMAIL_ACCOUNT 和 QQ_EMAIL_AUTH_CODE",
+    "// 如果没有QQ邮箱授权码": "请参考 https://service.mail.qq.com/ 获取"
+  },
+
+  "wechat": {
+    "enabled": true,
+    "contact": "文件传输助手",
+    "// 说明": "微信推送需要微信已登录，会自动操作窗口"
+  }
+}
